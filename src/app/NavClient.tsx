@@ -39,7 +39,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
   {
     titulo: 'Administración',
     items: [
-      { href: '/impuestos', label: 'Impuestos (Convenio)', icon: ICON.impuestos },
+      { href: '/impuestos', label: 'Impuestos', icon: ICON.impuestos },
     ],
   },
 ]
