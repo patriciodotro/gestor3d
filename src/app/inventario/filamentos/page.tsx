@@ -52,6 +52,7 @@ const CAPACIDAD_ESTANTE: Record<string, number> = {
 }
 
 const numeroPosicion = (p: string) => parseInt(p.split(' ')[1] ?? '0', 10)
+const i_num = (p: string) => p.split(' ')[1] ?? p
 
 const NIVEL_COLOR: Record<string, string> = {
   'Cerrado':      'bg-[var(--color-accent-blue-bg)] text-[#1E3A8A]',
@@ -137,6 +138,10 @@ export default function FilamentosPage() {
   const [newValor, setNewValor] = useState('')
   const [savingMaestro, setSavingMaestro] = useState(false)
   const [deleteConfirmMaestro, setDeleteConfirmMaestro] = useState<string | null>(null)
+  const [nuevoPorCat, setNuevoPorCat] = useState<Record<string, string>>({})
+  // Ficha: bobina abierta para editar desde una tarjeta
+  const [fichaId, setFichaId] = useState<string | null>(null)
+  const [borrarFicha, setBorrarFicha] = useState(false)
 
   // ─── Carga ────────────────────────────────────────────────────────────────
 
@@ -171,8 +176,8 @@ export default function FilamentosPage() {
 
   // ─── Maestros: agregar ────────────────────────────────────────────────────
 
-  const handleAddMaestro = async (categoria: string) => {
-    const valor = newValor.trim()
+  const handleAddMaestro = async (categoria: string, valorDirecto?: string) => {
+    const valor = (valorDirecto ?? newValor).trim()
     if (!valor) return
     setSavingMaestro(true)
     const existentes = maestrosRaw.filter(m => m.categoria === categoria)
@@ -188,7 +193,7 @@ export default function FilamentosPage() {
         [categoria]: [...(prev[categoria] ?? []), valor],
       }))
       setNewValor('')
-      setEditingMaestro(null)
+      setNuevoPorCat(prev => ({ ...prev, [categoria]: '' }))
     }
     setSavingMaestro(false)
   }
@@ -307,6 +312,18 @@ export default function FilamentosPage() {
     if (error) setFilamentos(prev => prev.map(f => f.id === id ? { ...f, en_uso: current } : f))
   }
 
+  const abrirFicha = (f: Filamento) => {
+    const { id, ...rest } = f
+    setFichaId(id)
+    setEditDraft(rest)
+    setBorrarFicha(false)
+  }
+  const guardarFicha = async () => {
+    if (!fichaId) return
+    await handleSaveEdit(fichaId)
+    setFichaId(null)
+  }
+
   const handleSetNivel = async (id: string, nivel: string) => {
     const anterior = filamentos.find(f => f.id === id)?.nivel
     setFilamentos(prev => prev.map(f => f.id === id ? { ...f, nivel } : f))
@@ -365,35 +382,50 @@ export default function FilamentosPage() {
         </button>
       </div>
 
-      {/* Resumen niveles */}
-      <div className="flex flex-wrap items-center gap-4 mb-5 px-4 py-3 bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)]">
-        <span className="text-sm font-medium text-[var(--color-muted)]">{filamentos.length} filamentos</span>
-        <div className="w-px h-4 bg-[var(--color-border)]" />
-        {contadores.map(({ nivel, count }) => count > 0 && (
-          <button
-            key={nivel}
-            onClick={() => setFilterNivel(filterNivel === nivel ? '' : nivel)}
-            className={`flex items-center gap-1.5 text-sm transition-opacity ${filterNivel && filterNivel !== nivel ? 'opacity-40' : 'opacity-100'}`}
-          >
-            <span className={`inline-block w-2.5 h-2.5 rounded-full ${NIVEL_DOT[nivel] ?? 'bg-[var(--color-muted-2)]'}`} />
-            <span className="font-semibold text-[var(--color-text)]">{count}</span>
-            <span className="text-[var(--color-muted)]">{nivel}</span>
-          </button>
-        ))}
-        {enUsoCount > 0 && (
-          <>
-            <div className="w-px h-4 bg-[var(--color-border)]" />
-            <button
-              onClick={() => setFilterEnUso(!filterEnUso)}
-              className={`flex items-center gap-1.5 text-sm ${filterEnUso ? 'text-[#c2410c] font-semibold' : 'text-[var(--color-muted)]'}`}
-            >
-              <span className="inline-block w-2.5 h-2.5 rounded-full bg-orange-400" />
-              <span className="font-semibold text-[var(--color-text)]">{enUsoCount}</span>
-              <span>En uso</span>
-            </button>
-          </>
-        )}
-      </div>
+      {/* Resumen */}
+      {(() => {
+        const poco = filamentos.filter(f => f.nivel === 'Poco').length
+        const cerradas = filamentos.filter(f => f.nivel === 'Cerrado').length
+        const total = filamentos.length || 1
+        const kpis = [
+          { titulo: 'Bobinas en total', valor: filamentos.length, detalle: `${new Set(filamentos.map(f => f.color)).size} colores distintos`, color: 'var(--color-text)', onClick: () => { setFilterNivel(''); setFilterEnUso(false) } },
+          { titulo: 'En las impresoras', valor: enUsoCount, detalle: 'Cargadas ahora', color: 'var(--color-accent-blue)', onClick: () => setFilterEnUso(!filterEnUso) },
+          { titulo: 'Por acabarse', valor: poco, detalle: poco ? 'Conviene reponer' : 'Nada urgente', color: poco ? 'var(--color-accent-red)' : 'var(--color-accent-green)', onClick: () => setFilterNivel(filterNivel === 'Poco' ? '' : 'Poco') },
+          { titulo: 'Sin abrir', valor: cerradas, detalle: 'Reserva cerrada', color: 'var(--color-text)', onClick: () => setFilterNivel(filterNivel === 'Cerrado' ? '' : 'Cerrado') },
+        ]
+        const SEG: Record<string, string> = { 'Cerrado': '#1E3A8A', 'Lleno': '#16A34A', 'Tres cuartos': '#6CC08B', 'Medio': '#E8B400', 'Poco': '#DC2626' }
+        return (
+          <div className="flex flex-col gap-3 mb-6">
+            <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+              {kpis.map(k => (
+                <button key={k.titulo} onClick={k.onClick} className="text-left bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl px-4 py-3 hover:border-[var(--color-border-hover)] transition-colors">
+                  <div className="text-[13px] text-[var(--color-muted)]">{k.titulo}</div>
+                  <div className="text-[28px] font-bold tracking-tight leading-tight" style={{ color: k.color }}>{k.valor}</div>
+                  <div className="text-xs text-[var(--color-muted)]">{k.detalle}</div>
+                </button>
+              ))}
+            </div>
+            <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl px-4 py-3 flex flex-col gap-2.5">
+              <div className="flex h-3 rounded-full overflow-hidden bg-[var(--color-surface-hover)]">
+                {contadores.filter(c => c.count > 0).map(({ nivel, count }) => (
+                  <button key={nivel} title={`${count} ${nivel}`} onClick={() => setFilterNivel(filterNivel === nivel ? '' : nivel)}
+                    style={{ width: `${(count / total) * 100}%`, background: SEG[nivel] ?? '#A8A29E', opacity: filterNivel && filterNivel !== nivel ? 0.3 : 1 }} />
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
+                {contadores.filter(c => c.count > 0).map(({ nivel, count }) => (
+                  <button key={nivel} onClick={() => setFilterNivel(filterNivel === nivel ? '' : nivel)}
+                    className={`flex items-center gap-1.5 text-sm ${filterNivel && filterNivel !== nivel ? 'opacity-40' : ''}`}>
+                    <span className="w-2.5 h-2.5 rounded-full" style={{ background: SEG[nivel] ?? '#A8A29E' }} />
+                    <b>{count}</b><span className="text-[var(--color-muted)]">{nivel === 'Tres cuartos' ? '3/4' : nivel}</span>
+                  </button>
+                ))}
+                <span className="text-xs text-[var(--color-muted)] ml-auto self-center">Tocá un nivel para filtrar</span>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       {/* Tabs */}
       <div className="flex gap-6 border-b border-[var(--color-border)] mb-5">
@@ -401,7 +433,7 @@ export default function FilamentosPage() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`pb-2 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
+            className={`pb-2 text-sm font-medium transition-colors border-b-2 -mb-px ${
               activeTab === tab
                 ? 'border-[var(--color-accent)] text-[var(--color-text)]'
                 : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-text)]'
@@ -487,19 +519,23 @@ export default function FilamentosPage() {
                   {filtered.map(f => {
                     const peso = NIVEL_PESO[f.nivel] ?? 0
                     return (
-                      <div key={f.id} className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-4 flex flex-col gap-3">
+                      <div key={f.id} onClick={() => abrirFicha(f)} className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-4 flex flex-col gap-3 cursor-pointer hover:border-[var(--color-border-hover)] hover:shadow-sm transition">
                         <div className="flex items-center gap-3">
                           <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: colorHex(f.color), boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)' }}>
                             <span className="w-3.5 h-3.5 rounded-full bg-white/85" />
                           </span>
                           <div className="flex-1 min-w-0">
-                            <div className="font-semibold truncate">{f.material} {f.color}</div>
-                            <div className="text-[13px] text-[var(--color-muted)] truncate">{f.marca}{f.tipo && f.tipo !== 'Normal' ? ` · ${f.tipo}` : ''} · {f.estante} {f.posicion}</div>
+                            <div className="font-semibold leading-snug">{f.material} {f.color}</div>
+                            <div className="text-[13px] text-[var(--color-muted)]">{f.marca}{f.tipo && f.tipo !== 'Normal' ? ` · ${f.tipo}` : ''}</div>
                           </div>
-                          <button onClick={() => handleToggleEnUso(f.id, f.en_uso)}
+                          <button onClick={e => { e.stopPropagation(); handleToggleEnUso(f.id, f.en_uso) }}
                             className={`text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${f.en_uso ? 'bg-[var(--color-accent-blue-bg)] text-[var(--color-accent-blue)]' : 'bg-[var(--color-surface-hover)] text-[var(--color-muted)]'}`}>
                             {f.en_uso ? 'En uso' : 'Guardada'}
                           </button>
+                        </div>
+                        <div className="flex items-center gap-2 text-[13px] bg-[var(--color-surface-2)] rounded-lg px-2.5 py-1.5">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-[var(--color-muted)] shrink-0"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                          <span><b>{f.estante}</b> · posición <b>{f.posicion}</b></span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${NIVEL_COLOR[f.nivel] ?? 'bg-[var(--color-surface-hover)] text-[var(--color-muted)]'}`}>{f.nivel}</span>
@@ -511,7 +547,7 @@ export default function FilamentosPage() {
                         </div>
                         <div role="group" aria-label="Cambiar nivel" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${niveles.length}, minmax(0, 1fr))` }}>
                           {niveles.map(n => (
-                            <button key={n} onClick={() => handleSetNivel(f.id, n)}
+                            <button key={n} onClick={e => { e.stopPropagation(); handleSetNivel(f.id, n) }}
                               className={`h-9 rounded-lg text-[11px] font-semibold border ${f.nivel === n ? 'border-[var(--color-text)] bg-[var(--color-brand-light)]' : 'border-[var(--color-border)] bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)]'}`}>
                               {n === 'Tres cuartos' ? '3/4' : n}
                             </button>
@@ -626,123 +662,165 @@ export default function FilamentosPage() {
 
       {/* ══════════ TAB MAESTROS ══════════ */}
       {activeTab === 'maestros' && (
-        <div className="space-y-5">
+        <div className="flex flex-col gap-6">
           {loadingMaestros ? (
             <div className="flex items-center justify-center h-48 text-[var(--color-muted-2)]">Cargando maestros…</div>
           ) : (
             <>
-              {/* Ocupación por estante - PRIMERO */}
-              <div className="border border-[var(--color-border)] rounded-xl p-4 bg-[var(--color-surface)]">
-                <h3 className="text-sm font-semibold text-[var(--color-text)] mb-3">Ocupación por estante</h3>
-                <div className="flex gap-4">
-                  {(maestrosMap.estantes ?? []).map(estante => {
-                    const count = filamentos.filter(f => f.estante === estante).length
-                    return (
-                      <div key={estante} className="flex-1 text-center p-3 bg-[var(--color-surface-2)] rounded-lg">
-                        <p className="text-2xl font-bold text-[var(--color-text)]">{count}</p>
-                        <p className="text-xs text-[var(--color-muted)] mt-0.5">{estante}</p>
-                      </div>
-                    )
-                  })}
+              <p className="text-sm text-[var(--color-muted)] -mt-2">Acá están las listas que aparecen en los desplegables (materiales, marcas, colores…) y el mapa de dónde está guardada cada bobina.</p>
+
+              {/* Mapa de estantes */}
+              <section className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 flex flex-col gap-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[17px] font-semibold">Mapa de estantes</h3>
+                  <span className="text-xs text-[var(--color-muted)]">AD = adelante · AT = atrás · tocá una bobina para editarla</span>
                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {CATEGORIAS.map(({ key, label }) => {
-                  const items = maestrosRaw.filter(m => m.categoria === key)
-                  const isEditing = editingMaestro === key
+                {(maestrosMap.estantes ?? []).map(estante => {
+                  const max = CAPACIDAD_ESTANTE[estante] ?? 21
+                  const enEstante = filamentos.filter(f => f.estante === estante)
+                  const capacidad = max * 2
+                  const pct = Math.round((enEstante.length / capacidad) * 100)
                   return (
-                    <div key={key} className="border border-[var(--color-border)] rounded-xl p-4 bg-[var(--color-surface)]">
-                      <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-semibold text-[var(--color-text)]">
-                          {label}
-                          <span className="ml-2 text-xs font-normal text-[var(--color-muted-2)]">{items.length} opciones</span>
-                        </h3>
-                        <button
-                          onClick={() => { setEditingMaestro(isEditing ? null : key); setNewValor('') }}
-                          className={`text-xs px-2 py-1 rounded-md transition-colors ${isEditing ? 'bg-[var(--color-surface-hover)] text-[var(--color-muted)]' : 'bg-[var(--color-accent-green-bg)] text-[var(--color-accent-green)] hover:opacity-80'}`}
-                        >
-                          {isEditing ? 'Cerrar' : '+ Agregar'}
-                        </button>
+                    <div key={estante} className="flex flex-col gap-2">
+                      <div className="flex items-center gap-3">
+                        <span className="font-semibold w-36 shrink-0">{estante}</span>
+                        <div className="flex-1 h-2 rounded-full bg-[var(--color-surface-hover)] overflow-hidden"><div className="h-full bg-[var(--color-accent)]" style={{ width: `${pct}%` }} /></div>
+                        <span className="text-xs text-[var(--color-muted)] w-32 text-right">{enEstante.length} de {capacidad} ocupadas</span>
                       </div>
-
-                      {isEditing && (
-                        <div className="flex gap-2 mb-3">
-                          <input
-                            type="text"
-                            value={newValor}
-                            onChange={e => setNewValor(e.target.value)}
-                            onKeyDown={e => e.key === 'Enter' && handleAddMaestro(key)}
-                            placeholder={`Nuevo ${label.toLowerCase().slice(0, -1)}…`}
-                            className="flex-1 border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#16a34a]"
-                            autoFocus
-                          />
-                          <button
-                            onClick={() => handleAddMaestro(key)}
-                            disabled={savingMaestro || !newValor.trim()}
-                            className="bg-[var(--color-brand)] hover:bg-black text-white text-xs px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors"
-                          >
-                            {savingMaestro ? '…' : 'OK'}
-                          </button>
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap gap-1.5">
-                        {items.map(item => (
-                          <div key={item.id} className="inline-flex">
-                            {deleteConfirmMaestro === item.id ? (
-                              <div className="flex items-center gap-1 bg-[var(--color-accent-red-bg)] border border-[#4a2020] rounded-full px-2 py-0.5">
-                                <span className="text-xs text-[#b91c1c]">{item.valor}</span>
-                                <button onClick={() => handleDeleteMaestro(item.id, key, item.valor)}
-                                  disabled={savingMaestro}
-                                  className="text-xs text-[#b91c1c] hover:text-[#b91c1c] font-bold disabled:opacity-50">✕</button>
-                                <button onClick={() => setDeleteConfirmMaestro(null)}
-                                  className="text-xs text-[var(--color-muted-2)] hover:text-[var(--color-muted)]">↩</button>
-                              </div>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-xs bg-[var(--color-surface-hover)] text-[var(--color-text)] rounded-full px-2.5 py-0.5">
-                                {item.valor}
-                                {isEditing && (
-                                  <button
-                                    onClick={() => setDeleteConfirmMaestro(item.id)}
-                                    className="ml-0.5 text-[#4a4a46] hover:text-[#b91c1c] transition-colors leading-none"
-                                    title="Eliminar"
-                                  >×</button>
-                                )}
-                              </span>
-                            )}
+                      {['AD', 'AT'].map(pref => (
+                        <div key={pref} className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-[var(--color-muted)] w-8">{pref}</span>
+                          <div className="flex flex-wrap gap-1">
+                            {Array.from({ length: max }, (_, i) => `${pref} ${i + 1}`).map(pos => {
+                              const bob = enEstante.find(f => f.posicion === pos)
+                              return bob ? (
+                                <button key={pos} onClick={() => abrirFicha(bob)} title={`${pos}: ${bob.material} ${bob.color} (${bob.nivel})`}
+                                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-semibold border border-black/10"
+                                  style={{ background: colorHex(bob.color), color: ['Negro', 'Azul', 'Violeta', 'Rojo', 'Verde', 'Bordo', 'Marron'].some(c => bob.color.includes(c)) ? '#fff' : '#1C1B19' }}>
+                                  {i_num(pos)}
+                                </button>
+                              ) : (
+                                <span key={pos} title={`${pos}: libre`} className="w-8 h-8 rounded-lg border border-dashed border-[var(--color-border-hover)] flex items-center justify-center text-[10px] text-[var(--color-muted-2)]">{i_num(pos)}</span>
+                              )
+                            })}
                           </div>
-                        ))}
-                      </div>
+                        </div>
+                      ))}
                     </div>
                   )
                 })}
-              </div>
+              </section>
 
-              {/* Posiciones */}
-              <div className="border border-[var(--color-border)] rounded-xl p-4 bg-[var(--color-surface)]">
-                <h3 className="text-sm font-semibold text-[var(--color-text)] mb-3">
-                  Posiciones
-                  <span className="ml-2 text-xs font-normal text-[var(--color-muted-2)]">{POSICIONES.length} posiciones</span>
-                </h3>
-                <div className="grid grid-cols-2 gap-4">
-                  {['AD', 'AT'].map(prefix => {
-                    const pos = POSICIONES.filter(p => p.startsWith(prefix))
-                    return (
-                      <div key={prefix}>
-                        <p className="text-xs font-medium text-[var(--color-muted)] mb-1.5">{prefix} ({pos.length})</p>
-                        <div className="flex flex-wrap gap-1">
-                          {pos.map(p => (
-                            <span key={p} className="text-xs bg-[var(--color-surface-hover)] text-[var(--color-muted)] rounded px-1.5 py-0.5 font-mono">{p}</span>
-                          ))}
-                        </div>
+              {/* Listas */}
+              <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
+                {CATEGORIAS.map(({ key, label }) => {
+                  const items = maestrosRaw.filter(m => m.categoria === key).sort((x, y) => x.orden - y.orden)
+                  const enUsoPor = (v: string) => filamentos.filter(f => (f as any)[key === 'materiales' ? 'material' : key === 'tipos' ? 'tipo' : key === 'marcas' ? 'marca' : key === 'colores' ? 'color' : key === 'estantes' ? 'estante' : 'nivel'] === v).length
+                  return (
+                    <section key={key} className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-4 flex flex-col gap-3">
+                      <div className="flex items-baseline justify-between">
+                        <h3 className="text-[15px] font-semibold">{label}</h3>
+                        <span className="text-xs text-[var(--color-muted)]">{items.length} opciones</span>
                       </div>
-                    )
-                  })}
-                </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {items.map(item => deleteConfirmMaestro === item.id ? (
+                          <span key={item.id} className="inline-flex items-center gap-2 text-xs bg-[var(--color-accent-red-bg)] text-[var(--color-accent-red)] rounded-full pl-3 pr-1 py-1">
+                            ¿Borrar {item.valor}?
+                            <button onClick={() => handleDeleteMaestro(item.id, key, item.valor)} disabled={savingMaestro} className="font-bold px-2 py-0.5 rounded-full bg-white/70">Sí</button>
+                            <button onClick={() => setDeleteConfirmMaestro(null)} className="px-2 py-0.5">No</button>
+                          </span>
+                        ) : (
+                          <span key={item.id} className="group inline-flex items-center gap-1.5 text-[13px] bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full pl-2.5 pr-1.5 py-1">
+                            {key === 'colores' && <span className="w-3 h-3 rounded-full border border-black/10" style={{ background: colorHex(item.valor) }} />}
+                            {item.valor}
+                            <span className="text-[11px] text-[var(--color-muted-2)]">{enUsoPor(item.valor) || ''}</span>
+                            <button onClick={() => setDeleteConfirmMaestro(item.id)} title="Borrar" aria-label={`Borrar ${item.valor}`}
+                              className="w-5 h-5 rounded-full text-[var(--color-muted-2)] hover:bg-[var(--color-accent-red-bg)] hover:text-[var(--color-accent-red)]">×</button>
+                          </span>
+                        ))}
+                      </div>
+                      <form onSubmit={e => { e.preventDefault(); handleAddMaestro(key, nuevoPorCat[key] ?? '') }} className="flex gap-2 mt-auto">
+                        <input value={nuevoPorCat[key] ?? ''} onChange={e => setNuevoPorCat(p => ({ ...p, [key]: e.target.value }))}
+                          placeholder={`Agregar a ${label.toLowerCase()}…`} aria-label={`Agregar a ${label}`}
+                          className="flex-1 min-w-0 h-10 border border-[var(--color-border)] rounded-[10px] px-3 text-sm bg-[var(--color-surface)]" />
+                        <button type="submit" disabled={savingMaestro || !(nuevoPorCat[key] ?? '').trim()}
+                          className="h-10 px-4 rounded-[10px] bg-[var(--color-brand)] text-white text-sm font-semibold disabled:opacity-40">Agregar</button>
+                      </form>
+                    </section>
+                  )
+                })}
               </div>
             </>
           )}
+        </div>
+      )}
+
+      {/* Ficha de bobina (editar desde tarjeta o mapa) */}
+      {fichaId && editDraft && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={() => setFichaId(null)}>
+          <div className="bg-[var(--color-surface)] rounded-2xl shadow-2xl w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center gap-3 mb-5">
+              <span className="w-11 h-11 rounded-full shrink-0" style={{ background: colorHex(editDraft.color), boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)' }} />
+              <div className="flex-1">
+                <h2 className="text-lg font-bold leading-tight">{editDraft.material} {editDraft.color}</h2>
+                <p className="text-[13px] text-[var(--color-muted)]">{editDraft.estante} · posición {editDraft.posicion}</p>
+              </div>
+              <button onClick={() => setFichaId(null)} aria-label="Cerrar" className="w-9 h-9 rounded-full hover:bg-[var(--color-surface-hover)] text-xl">×</button>
+            </div>
+            <div className="space-y-3">
+              {([
+                ['Material', 'material', maestrosMap.materiales ?? []],
+                ['Tipo', 'tipo', maestrosMap.tipos ?? []],
+                ['Marca', 'marca', maestrosMap.marcas ?? []],
+                ['Color', 'color', maestrosMap.colores ?? []],
+                ['Nivel', 'nivel', maestrosMap.niveles ?? []],
+                ['Estante', 'estante', maestrosMap.estantes ?? []],
+              ] as [string, 'material' | 'tipo' | 'marca' | 'color' | 'nivel' | 'estante', string[]][]).map(([label, field, opts]) => (
+                <div key={field} className="flex items-center gap-3">
+                  <label className="text-sm text-[var(--color-muted)] w-20 shrink-0">{label}</label>
+                  <select value={editDraft[field]} onChange={e => {
+                    const v = e.target.value
+                    setEditDraft(d => {
+                      if (!d) return d
+                      if (field !== 'estante') return { ...d, [field]: v }
+                      const disp = getPosicionesDisponibles(v, d.estante === v ? d.posicion : undefined)
+                      return { ...d, estante: v, posicion: disp.includes(d.posicion) ? d.posicion : (disp[0] ?? '') }
+                    })
+                  }} className="flex-1 h-10 border border-[var(--color-border)] rounded-[10px] px-3 text-sm bg-[var(--color-surface)]">
+                    {(opts.includes(editDraft[field]) ? opts : [editDraft[field], ...opts]).map(o => <option key={o}>{o}</option>)}
+                  </select>
+                </div>
+              ))}
+              <div className="flex items-center gap-3">
+                <label className="text-sm text-[var(--color-muted)] w-20 shrink-0">Posición</label>
+                <select value={editDraft.posicion} onChange={e => setEditDraft(d => d ? { ...d, posicion: e.target.value } : d)}
+                  className="flex-1 h-10 border border-[var(--color-border)] rounded-[10px] px-3 text-sm bg-[var(--color-surface)]">
+                  {getPosicionesDisponibles(editDraft.estante, filamentos.find(f => f.id === fichaId)?.estante === editDraft.estante ? filamentos.find(f => f.id === fichaId)?.posicion : undefined).map(o => <option key={o}>{o}</option>)}
+                </select>
+              </div>
+              <label className="flex items-center gap-3 cursor-pointer">
+                <span className="text-sm text-[var(--color-muted)] w-20 shrink-0">En uso</span>
+                <input type="checkbox" checked={editDraft.en_uso} onChange={e => setEditDraft(d => d ? { ...d, en_uso: e.target.checked } : d)} className="w-5 h-5 accent-[#1C1B19]" />
+              </label>
+            </div>
+            <div className="flex items-center gap-3 mt-6">
+              {borrarFicha ? (
+                <span className="flex items-center gap-2 text-sm text-[var(--color-accent-red)]">
+                  ¿Borrar esta bobina?
+                  <button onClick={() => { handleDelete(fichaId); setFichaId(null) }} className="font-semibold underline">Sí, borrar</button>
+                  <button onClick={() => setBorrarFicha(false)} className="text-[var(--color-muted)]">No</button>
+                </span>
+              ) : (
+                <button onClick={() => setBorrarFicha(true)} className="text-sm text-[var(--color-accent-red)] hover:underline">Borrar</button>
+              )}
+              <div className="flex-1" />
+              <button onClick={() => setFichaId(null)} className="text-sm text-[var(--color-muted)] px-4 h-10">Cancelar</button>
+              <button onClick={guardarFicha} disabled={saving === fichaId || !editDraft.posicion}
+                className="bg-[var(--color-brand)] text-white text-sm font-semibold px-5 h-10 rounded-[10px] disabled:opacity-50">
+                {saving === fichaId ? 'Guardando…' : 'Guardar'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
