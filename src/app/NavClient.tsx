@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 // Iconos de linea (24x24). Un solo path por icono.
 const ICON = {
   hoy: 'M3 11l9-8 9 8M5 10v10h14V10',
+  armado: 'M3 12V4h8l10 10-8 8L3 12zM7.5 8.5h.01',
   presupuestos: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
   productos: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
   filamentos: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
@@ -20,6 +21,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
     titulo: 'Día a día',
     items: [
       { href: '/', label: 'Hoy', icon: ICON.hoy },
+      { href: '/armado', label: 'Armado y etiquetado', icon: ICON.armado },
       { href: '/presupuestos', label: 'Presupuestos', icon: ICON.presupuestos },
     ],
   },
