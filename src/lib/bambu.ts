@@ -15,9 +15,11 @@ export async function bambuPost(path: string, body: unknown, token?: string) {
 
 async function bambuGet(path: string, token: string) {
   const r = await fetch(API + path, { headers: { ...HEADERS, Authorization: `Bearer ${token}` }, cache: 'no-store' })
-  if (r.status === 401) throw new Error('BAMBU_VENCIDO')
   if (r.status === 429) throw new Error('Bambu pidió esperar un poco antes de volver a consultar')
-  if (!r.ok) throw new Error(`Bambu respondio ${r.status}`)
+  if (!r.ok) {
+    const txt = (await r.text().catch(() => '')).slice(0, 200)
+    throw new Error(`Bambu respondio ${r.status} en ${path.split('?')[0]}: ${txt}`)
+  }
   return r.json()
 }
 
@@ -118,8 +120,7 @@ export async function estadoBambu(forzar = false): Promise<EstadoBambu> {
     await adminDb().from('bambu_tokens').update({ cache: est, cache_at: est.actualizado }).eq('id', 1)
     return est
   } catch (e: any) {
-    if (e.message === 'BAMBU_VENCIDO') return { conectado: false }
-    if (tok.cache) return tok.cache
-    throw e
+    if (tok.cache) return { ...tok.cache, error: e.message } as any
+    return { conectado: true, impresoras: [], error: e.message } as any
   }
 }
