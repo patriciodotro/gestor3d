@@ -22,6 +22,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Bambu no aceptó el inicio de sesión. Revisá el mail y la contraseña.' }, { status: 400 })
     }
 
+    // Cuentas que entran con Google o Apple no tienen contraseña: se entra con un codigo que Bambu manda al mail.
+    if (b.paso === 'pedir_codigo') {
+      await bambuPost('/v1/user-service/user/sendemail/code', { email, type: 'codeLogin' })
+      return NextResponse.json({ paso: 'codigo' })
+    }
+
     if (b.paso === 'codigo') {
       const j = await bambuPost('/v1/user-service/user/login', { account: email, code: String(b.code || '').trim() })
       if (!j.accessToken) return NextResponse.json({ error: 'El código no es válido o venció' }, { status: 400 })

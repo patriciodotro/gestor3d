@@ -19,7 +19,7 @@ export default function BambuPanel({ onCambio }: { onCambio: () => void }) {
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
   const [imps, setImps] = useState<ImpGestor[]>([])
-  const [login, setLogin] = useState<null | { paso: 'password' | 'codigo' | 'tfa'; email: string; password: string; code: string; tfaKey?: string; msg?: string; enviando?: boolean }>(null)
+  const [login, setLogin] = useState<null | { paso: 'mail' | 'password' | 'codigo' | 'tfa'; email: string; password: string; code: string; tfaKey?: string; msg?: string; enviando?: boolean }>(null)
 
   async function cargar(forzar = false) {
     setCargando(true); setError('')
@@ -46,7 +46,7 @@ export default function BambuPanel({ onCambio }: { onCambio: () => void }) {
   async function enviarLogin() {
     if (!login) return
     setLogin({ ...login, enviando: true, msg: '' })
-    const body = login.paso === 'password' ? { paso: 'password', email: login.email, password: login.password } : { paso: login.paso, email: login.email, code: login.code, tfaKey: login.tfaKey }
+    const body = login.paso === 'mail' ? { paso: 'pedir_codigo', email: login.email } : login.paso === 'password' ? { paso: 'password', email: login.email, password: login.password } : { paso: login.paso, email: login.email, code: login.code, tfaKey: login.tfaKey }
     const r = await fetch('/api/bambu/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     const j = await r.json()
     if (j.ok) { setLogin(null); cargar(true); return }
@@ -77,18 +77,19 @@ export default function BambuPanel({ onCambio }: { onCambio: () => void }) {
           <h2 style={{ margin: 0, fontSize: 19 }}>Conectar con Bambu Lab</h2>
           <p style={{ margin: '4px 0 0', color: 'var(--color-muted)', maxWidth: 640 }}>Solo lectura: el gestor ve si cada impresora está libre o imprimiendo, cuánto le falta, las horas de uso y el filamento gastado. No manda nada a las impresoras, así que seguís imprimiendo desde Bambu Handy como siempre.</p>
         </div>
-        {!login && <button style={btn('accent')} onClick={() => setLogin({ paso: 'password', email: '', password: '', code: '' })}>Conectar Bambu Lab</button>}
+        {!login && <button style={btn('accent')} onClick={() => setLogin({ paso: 'mail', email: '', password: '', code: '' })}>Conectar Bambu Lab</button>}
       </div>
       {login && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, alignItems: 'end', paddingTop: 8, borderTop: '1px solid var(--color-border)' }}>
-          <div><span style={label}>Mail de tu cuenta Bambu</span><input style={input} type="email" autoComplete="username" value={login.email} onChange={e => setLogin({ ...login, email: e.target.value })} disabled={login.paso !== 'password'} /></div>
-          {login.paso === 'password'
+          <div><span style={label}>Mail de tu cuenta Bambu (o el de Google)</span><input style={input} type="email" autoComplete="username" value={login.email} onChange={e => setLogin({ ...login, email: e.target.value })} disabled={login.paso !== 'password' && login.paso !== 'mail'} onKeyDown={e => e.key === 'Enter' && login.paso === 'mail' && enviarLogin()} autoFocus /></div>
+          {login.paso === 'mail' ? null : login.paso === 'password'
             ? <div><span style={label}>Contraseña (no se guarda)</span><input style={input} type="password" autoComplete="current-password" value={login.password} onChange={e => setLogin({ ...login, password: e.target.value })} onKeyDown={e => e.key === 'Enter' && enviarLogin()} /></div>
             : <div><span style={label}>{login.paso === 'codigo' ? 'Código que llegó por mail' : 'Código de verificación'}</span><input style={input} inputMode="numeric" autoComplete="one-time-code" value={login.code} onChange={e => setLogin({ ...login, code: e.target.value })} onKeyDown={e => e.key === 'Enter' && enviarLogin()} autoFocus /></div>}
           <div style={{ display: 'flex', gap: 8 }}>
-            <button style={btn('primary')} onClick={enviarLogin} disabled={login.enviando}>{login.enviando ? 'Conectando…' : login.paso === 'password' ? 'Entrar' : 'Confirmar código'}</button>
+            <button style={btn('primary')} onClick={enviarLogin} disabled={login.enviando}>{login.enviando ? 'Conectando…' : login.paso === 'mail' ? 'Mandarme un código' : login.paso === 'password' ? 'Entrar' : 'Confirmar código'}</button>
             <button style={btn()} onClick={() => setLogin(null)}>Cancelar</button>
           </div>
+          {login.paso === 'mail' && <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--color-muted)' }}>Sirve también si entrás a Bambu con Google: poné ese mail y Bambu te manda un código. <button onClick={() => setLogin({ ...login, paso: 'password' })} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--color-accent-blue)', cursor: 'pointer', fontSize: 12, textDecoration: 'underline', fontFamily: 'inherit' }}>Prefiero usar contraseña</button></div>}
           {login.msg && <div style={{ gridColumn: '1 / -1', fontSize: 13, color: login.msg.includes('código') ? 'var(--color-text-2)' : 'var(--color-accent-red)' }}>{login.msg}</div>}
         </div>
       )}
