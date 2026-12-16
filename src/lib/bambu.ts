@@ -106,6 +106,22 @@ function armar(bind: any, tasks: any): EstadoBambu {
   }
 }
 
+// Diagnostico temporal: forma de la respuesta de tareas (sin tokens ni codigos).
+export async function diagnosticoBambu() {
+  const tok = await tokenValido()
+  if (!tok) return { conectado: false }
+  const out: any = {}
+  for (const q of ['?limit=20', '?limit=100', '?limit=20&offset=20', '?limit=20&after=1', '?pageSize=100&page=2']) {
+    try {
+      const j = await bambuGet('/v1/user-service/my/tasks' + q, tok.access_token)
+      out[q] = { claves: Object.keys(j), total: j.total, n: (j.hits || []).length, primeros: (j.hits || []).slice(0, 2).map((t: any) => ({ id: t.id, status: t.status, startTime: t.startTime, endTime: t.endTime, costTime: t.costTime, deviceId: t.deviceId, campos: Object.keys(t) })) }
+    } catch (e: any) { out[q] = e.message }
+  }
+  const bind = await bambuGet('/v1/iot-service/api/user/bind', tok.access_token)
+  out.bind = (bind.devices || []).map((d: any) => ({ name: d.name, print_status: d.print_status, campos: Object.keys(d).filter(k => !/access|code|key/i.test(k)) }))
+  return out
+}
+
 export async function estadoBambu(forzar = false): Promise<EstadoBambu> {
   const tok = await tokenValido()
   if (!tok) return { conectado: false }
