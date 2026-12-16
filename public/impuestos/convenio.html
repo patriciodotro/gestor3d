@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="es"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>document.documentElement.setAttribute("data-theme","light")</script>
 <title>Mi Convenio Multilateral</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -132,6 +132,36 @@ ol.plan>li.now{border-color:#F2B705;box-shadow:inset 3px 0 0 #F2B705}
 .note{border-left-color:#F2B705;background:#FFF8DC}
 .pill.info{background:#FFF4CC;color:#8A6500}
 button.btn,input,select{border-radius:10px}
+/* Ajustes de diseno */
+:root{--f-mono:"Inter", system-ui, sans-serif}
+.num{font-variant-numeric:tabular-nums;letter-spacing:0}
+.lbl{letter-spacing:.05em;font-size:.7rem}
+header.top{margin-bottom:20px}
+.strip{gap:12px;background:transparent;border:0;border-radius:0}
+.strip>div{border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.strip .v,.strip .v.num{font-family:var(--f-body);font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
+nav.tabs{flex-wrap:wrap;gap:6px;border-bottom:0;overflow:visible;margin-bottom:20px}
+nav.tabs button{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.88rem;background:var(--paper);color:var(--ink);border-bottom-width:1px}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sheet{padding:20px;gap:16px}
+.months{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.month{padding:14px;gap:8px;border-radius:14px}
+.month b{font-size:1rem}
+.month .pill{white-space:normal;line-height:1.3;padding:3px 9px;align-self:flex-start}
+.month .small{display:flex;justify-content:space-between;gap:8px}
+.month .small .num{color:var(--ink);font-weight:600}
+.pill{font-size:.72rem}
+.tbl{border-radius:12px}
+th{background:var(--soft);letter-spacing:.04em}
+tr.total td{background:#FAFAF7}
+input.money,input.pct{font-family:var(--f-body)}
+ol.plan>li{padding:16px 18px}
+ol.plan .lines{gap:6px}
+.note{border-radius:0 10px 10px 0}
+@media (max-width:720px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Lo ya hecho no se muestra: solo quedan los pendientes */
+.sheet:has(#planDone){display:none}
+#planProg{display:none}
 </style>
 
 <div class="wrap">
@@ -503,7 +533,7 @@ function renderPlan(){const list=periodList();const t=today();const pend=list.fi
 
 function renderPeriodos(){$("#cfgAlta").value=config.alta||"2026-01";$("#cuitLbl").textContent=["0, 1 o 2","3, 4 o 5","6 o 7","8 o 9"][+config.cuit];
   const list=periodList();$("#monthGrid").innerHTML=list.map(k=>{const L=liquidar(k);const pag=L.rows.reduce((a,x)=>a+(x.saldo>0?x.saldo:0),0);const tot=L.tot;
-    return `<button class="month${k===uiPeriod?" sel":""}" data-open="${k}"><b>${ymLabel(k)}</b>${statusPill(k)}<span class="small muted">Ventas <span class="num">${money(tot)}</span></span><span class="small muted">A pagar <span class="num">${money(pag)}</span></span></button>`}).join("")||'<p class="muted">Elegí el mes de alta para ver tus períodos.</p>'}
+    return `<button class="month${k===uiPeriod?" sel":""}" data-open="${k}"><b>${ymLabel(k)}</b>${statusPill(k)}<span class="small muted"><span>Ventas</span><span class="num">${money(tot)}</span></span><span class="small muted"><span>A pagar</span><span class="num">${money(pag)}</span></span></button>`}).join("")||'<p class="muted">Elegí el mes de alta para ver tus períodos.</p>'}
 
 function renderConfig(){$("#cfgCuit").value=config.cuit;
   $("#tJur").innerHTML=`<thead><tr><th>Cód.</th><th>Provincia</th><th>Alta en Padrón Web</th><th class="r">Alícuota %</th><th class="r">Mínimo mensual $</th></tr></thead><tbody>`+
