@@ -64,9 +64,11 @@ export default function NavClient() {
         position: 'sticky', top: 0, height: '100vh', overflowY: 'auto',
       }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '0 6px' }}>
-        <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: '-0.01em' }}>Gestor 3D</span>
-        <div style={{ display: 'flex', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '6px 6px 18px', borderBottom: '1px solid var(--color-border)' }}>
+        <span style={{ fontFamily: "'Fredoka', 'Inter', sans-serif", fontWeight: 600, fontSize: 24, letterSpacing: '0.01em', lineHeight: 1 }}>
+          Gestor <span style={{ color: '#1C1B19', background: 'var(--color-accent)', borderRadius: 8, padding: '1px 7px' }}>3D</span>
+        </span>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
           <Logo src="/logos/wuly.svg" nombre="Wuly" />
           <Logo src="/logos/lenga.svg" nombre="Lenga" />
         </div>

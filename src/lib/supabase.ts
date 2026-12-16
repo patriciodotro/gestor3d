@@ -33,6 +33,8 @@ export type Insumo = {
   costo_por_pieza: number
   unidad: string
   activo_por_defecto: boolean
+  stock?: number | null
+  stock_minimo?: number | null
 }
 
 export type PresupuestoItem = {
