@@ -19,6 +19,7 @@ const ICON = {
   precios: 'M3 12l9-9h8v8l-9 9zM15 8a1 1 0 1 0 0-.01',
   monotributo: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   finanzas: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  muestras: 'M4 6h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H4zM7 10h2M7 14h6',
   flex: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01',
 }
 
@@ -43,6 +44,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { href: '/inventario/filamentos', label: 'Filamentos', icon: ICON.filamentos },
       { href: '/insumos', label: 'Insumos y empaque', icon: ICON.insumos },
       { href: '/impresoras', label: 'Impresoras', icon: ICON.impresoras },
+      { href: '/muestras', label: 'Muestras de filamento', icon: ICON.muestras },
       { href: '/compras', label: 'Lista de compras', icon: ICON.compras },
       { href: '/calculadora', label: 'Calculadora', icon: ICON.calculadora },
     ],
