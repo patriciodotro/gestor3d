@@ -54,10 +54,10 @@ const CAPACIDAD_ESTANTE: Record<string, number> = {
 const numeroPosicion = (p: string) => parseInt(p.split(' ')[1] ?? '0', 10)
 
 const NIVEL_COLOR: Record<string, string> = {
-  'Cerrado':      'bg-[var(--color-accent-blue-bg)] text-[#1d4ed8]',
-  'Lleno':        'bg-[#14291a] text-[#15803d]',
-  'Tres cuartos': 'bg-[#0f2a22] text-[#047857]',
-  'Medio':        'bg-[#2a2410] text-[#a16207]',
+  'Cerrado':      'bg-[var(--color-accent-blue-bg)] text-[#1E3A8A]',
+  'Lleno':        'bg-[#E6F4EA] text-[#166534]',
+  'Tres cuartos': 'bg-[#E6F4EA] text-[#166534]',
+  'Medio':        'bg-[#FEF3C7] text-[#92400E]',
   'Poco':         'bg-[var(--color-accent-red-bg)] text-[#b91c1c]',
 }
 
@@ -68,6 +68,21 @@ const NIVEL_DOT: Record<string, string> = {
   'Medio':        'bg-[#a16207]',
   'Poco':         'bg-[#b91c1c]',
 }
+
+// Color aproximado para dibujar el circulo de cada bobina segun el nombre del color.
+const COLOR_HEX: [string, string][] = [
+  ['negro', '#1C1B19'], ['blanco', '#F4F3EF'], ['gris', '#8A867C'], ['plata', '#C0C0C0'], ['rojo', '#C62828'],
+  ['bordo', '#7B1E2B'], ['naranja', '#EA7A12'], ['amarillo', '#F2B705'], ['dorado', '#C9A227'], ['verde', '#2E7D4F'],
+  ['celeste', '#7CC4E8'], ['azul', '#1F4FA3'], ['violeta', '#6D3FB5'], ['lila', '#B79CE0'], ['rosa', '#EC8DB5'],
+  ['fucsia', '#D6337F'], ['marron', '#7A4E2D'], ['madera', '#A47148'], ['beige', '#E3D3B5'], ['piel', '#E8C1A0'],
+  ['transparente', '#DCEBF3'], ['natural', '#EEE6D4'], ['cobre', '#B5673A'], ['bronce', '#9C6B30'],
+]
+const colorHex = (nombre: string) => {
+  const n = (nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return COLOR_HEX.find(([k]) => n.includes(k))?.[1] ?? '#D5D2CA'
+}
+// Cuanto "lleno" esta cada nivel, para la barra de la tarjeta (0 a 4).
+const NIVEL_PESO: Record<string, number> = { 'Cerrado': 4, 'Lleno': 4, 'Tres cuartos': 3, 'Medio': 2, 'Poco': 1 }
 
 const CATEGORIAS: { key: string; label: string }[] = [
   { key: 'materiales', label: 'Materiales' },
@@ -112,6 +127,7 @@ export default function FilamentosPage() {
   const [sortAsc, setSortAsc] = useState(true)
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<Tab>('filamentos')
+  const [vista, setVista] = useState<'tarjetas' | 'tabla'>('tarjetas')
 
   // — Maestros
   const [maestrosMap, setMaestrosMap] = useState<MaestrosMap>({})
@@ -291,6 +307,13 @@ export default function FilamentosPage() {
     if (error) setFilamentos(prev => prev.map(f => f.id === id ? { ...f, en_uso: current } : f))
   }
 
+  const handleSetNivel = async (id: string, nivel: string) => {
+    const anterior = filamentos.find(f => f.id === id)?.nivel
+    setFilamentos(prev => prev.map(f => f.id === id ? { ...f, nivel } : f))
+    const { error } = await supabase.from('filamentos').update({ nivel }).eq('id', id)
+    if (error && anterior) setFilamentos(prev => prev.map(f => f.id === id ? { ...f, nivel: anterior } : f))
+  }
+
   // ─── Contadores ───────────────────────────────────────────────────────────
 
   const niveles = maestrosMap.niveles ?? ['Cerrado', 'Lleno', 'Tres cuartos', 'Medio', 'Poco']
@@ -309,7 +332,7 @@ export default function FilamentosPage() {
     <select
       value={value}
       onChange={e => onChange(e.target.value)}
-      className="w-full text-sm border border-[var(--color-border)] rounded px-1 py-0.5 bg-[var(--color-surface)] focus:outline-none focus:ring-1 focus:ring-[#3b82f6]"
+      className="w-full text-sm border border-[var(--color-border)] rounded px-1 py-0.5 bg-[var(--color-surface)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
     >
       {options.map(o => <option key={o}>{o}</option>)}
     </select>
@@ -318,12 +341,12 @@ export default function FilamentosPage() {
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="p-6 max-w-full">
+    <div className="max-w-[1180px] mx-auto">
 
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">Filamentos</h1>
+          <h1 className="text-[30px] font-bold tracking-tight text-[var(--color-text)]">Filamentos</h1>
           <p className="text-sm text-[var(--color-muted)] mt-0.5">
             {filamentos.length} bobinas en stock · {filtered.length} mostrando
             {enUsoCount > 0 && <span className="ml-2 text-[#c2410c] font-medium">· {enUsoCount} en uso</span>}
@@ -336,14 +359,14 @@ export default function FilamentosPage() {
             setNewDraft({ ...draft, posicion: disponibles[0] ?? '' })
             setShowAdd(true)
           }}
-          className="flex items-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+          className="flex items-center gap-2 bg-[var(--color-brand)] hover:bg-black text-white text-sm font-semibold px-5 h-11 rounded-[10px] transition-colors"
         >
           + Agregar filamento
         </button>
       </div>
 
       {/* Resumen niveles */}
-      <div className="flex flex-wrap items-center gap-4 mb-5 px-4 py-3 bg-[var(--color-surface-2)] rounded-xl border border-[var(--color-surface-hover)]">
+      <div className="flex flex-wrap items-center gap-4 mb-5 px-4 py-3 bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)]">
         <span className="text-sm font-medium text-[var(--color-muted)]">{filamentos.length} filamentos</span>
         <div className="w-px h-4 bg-[var(--color-border)]" />
         {contadores.map(({ nivel, count }) => count > 0 && (
@@ -380,7 +403,7 @@ export default function FilamentosPage() {
             onClick={() => setActiveTab(tab)}
             className={`pb-2 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
               activeTab === tab
-                ? 'border-[#16a34a] text-[#15803d]'
+                ? 'border-[var(--color-accent)] text-[var(--color-text)]'
                 : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-text)]'
             }`}
           >
@@ -397,35 +420,35 @@ export default function FilamentosPage() {
             <input
               type="text" placeholder="Buscar…" value={search}
               onChange={e => setSearch(e.target.value)}
-              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[#3b82f6] w-44"
+              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] w-44"
             />
             <select value={filterEstante} onChange={e => setFilterEstante(e.target.value)}
-              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[#3b82f6]">
+              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]">
               <option value="">Todos los estantes</option>
               {getOpcionesFiltro('estante').map(e => <option key={e}>{e}</option>)}
             </select>
             <select value={filterMaterial} onChange={e => setFilterMaterial(e.target.value)}
-              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[#3b82f6]">
+              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]">
               <option value="">Todos los materiales</option>
               {getOpcionesFiltro('material').map(m => <option key={m}>{m}</option>)}
             </select>
             <select value={filterTipo} onChange={e => setFilterTipo(e.target.value)}
-              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[#3b82f6]">
+              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]">
               <option value="">Todos los tipos</option>
               {getOpcionesFiltro('tipo').map(t => <option key={t}>{t}</option>)}
             </select>
             <select value={filterMarca} onChange={e => setFilterMarca(e.target.value)}
-              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[#3b82f6]">
+              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]">
               <option value="">Todas las marcas</option>
               {getOpcionesFiltro('marca').map(m => <option key={m}>{m}</option>)}
             </select>
             <select value={filterColor} onChange={e => setFilterColor(e.target.value)}
-              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[#3b82f6]">
+              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]">
               <option value="">Todos los colores</option>
               {getOpcionesFiltro('color').map(c => <option key={c}>{c}</option>)}
             </select>
             <select value={filterNivel} onChange={e => setFilterNivel(e.target.value)}
-              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[#3b82f6]">
+              className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]">
               <option value="">Todos los niveles</option>
               {getOpcionesFiltro('nivel').map(n => <option key={n}>{n}</option>)}
             </select>
@@ -445,11 +468,66 @@ export default function FilamentosPage() {
             )}
           </div>
 
+          <div className="flex justify-end mb-3">
+            <div className="inline-flex rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1">
+              {(['tarjetas', 'tabla'] as const).map(v => (
+                <button key={v} onClick={() => setVista(v)}
+                  className={`px-3 py-1.5 text-sm rounded-lg font-medium ${vista === v ? 'bg-[var(--color-brand)] text-white' : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'}`}>
+                  {v === 'tarjetas' ? 'Tarjetas' : 'Tabla (editar)'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Tarjetas */}
+          {!loading && vista === 'tarjetas' && (
+            filtered.length === 0
+              ? <div className="text-center py-16 text-[var(--color-muted)]">No hay bobinas con estos filtros.</div>
+              : <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
+                  {filtered.map(f => {
+                    const peso = NIVEL_PESO[f.nivel] ?? 0
+                    return (
+                      <div key={f.id} className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-4 flex flex-col gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: colorHex(f.color), boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)' }}>
+                            <span className="w-3.5 h-3.5 rounded-full bg-white/85" />
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="font-semibold truncate">{f.material} {f.color}</div>
+                            <div className="text-[13px] text-[var(--color-muted)] truncate">{f.marca}{f.tipo && f.tipo !== 'Normal' ? ` · ${f.tipo}` : ''} · {f.estante} {f.posicion}</div>
+                          </div>
+                          <button onClick={() => handleToggleEnUso(f.id, f.en_uso)}
+                            className={`text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${f.en_uso ? 'bg-[var(--color-accent-blue-bg)] text-[var(--color-accent-blue)]' : 'bg-[var(--color-surface-hover)] text-[var(--color-muted)]'}`}>
+                            {f.en_uso ? 'En uso' : 'Guardada'}
+                          </button>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${NIVEL_COLOR[f.nivel] ?? 'bg-[var(--color-surface-hover)] text-[var(--color-muted)]'}`}>{f.nivel}</span>
+                          <div className="flex gap-1" aria-hidden="true">
+                            {[1, 2, 3, 4].map(i => (
+                              <span key={i} className="w-6 h-2 rounded-full" style={{ background: i <= peso ? (peso <= 1 ? '#DC2626' : peso === 2 ? '#E8B400' : '#16A34A') : 'var(--color-border)' }} />
+                            ))}
+                          </div>
+                        </div>
+                        <div role="group" aria-label="Cambiar nivel" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${niveles.length}, minmax(0, 1fr))` }}>
+                          {niveles.map(n => (
+                            <button key={n} onClick={() => handleSetNivel(f.id, n)}
+                              className={`h-9 rounded-lg text-[11px] font-semibold border ${f.nivel === n ? 'border-[var(--color-text)] bg-[var(--color-brand-light)]' : 'border-[var(--color-border)] bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)]'}`}>
+                              {n === 'Tres cuartos' ? '3/4' : n}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+          )}
+
           {/* Tabla */}
           {loading ? (
             <div className="flex items-center justify-center h-48 text-[var(--color-muted-2)]">Cargando…</div>
-          ) : (
-            <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
+          ) : vista === 'tabla' && (
+            <div className="overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
               <table className="w-full text-sm">
                 <thead className="bg-[var(--color-surface-2)] border-b border-[var(--color-border)]">
                   <tr>
@@ -488,7 +566,7 @@ export default function FilamentosPage() {
                           </td>
                           <td className="px-3 py-2 text-right whitespace-nowrap">
                             <button onClick={() => handleSaveEdit(f.id)} disabled={saving === f.id}
-                              className="text-xs bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-3 py-1 rounded-md mr-1 disabled:opacity-50">
+                              className="text-xs bg-[var(--color-brand)] hover:bg-black text-white px-3 py-1 rounded-md mr-1 disabled:opacity-50">
                               {saving === f.id ? '…' : 'Guardar'}
                             </button>
                             <button onClick={() => setEditingId(null)} className="text-xs text-[var(--color-muted)] hover:text-[var(--color-text)] px-2 py-1">Cancelar</button>
@@ -582,7 +660,7 @@ export default function FilamentosPage() {
                         </h3>
                         <button
                           onClick={() => { setEditingMaestro(isEditing ? null : key); setNewValor('') }}
-                          className={`text-xs px-2 py-1 rounded-md transition-colors ${isEditing ? 'bg-[var(--color-surface-hover)] text-[var(--color-muted)]' : 'bg-[#14291a] text-[#15803d] hover:bg-[#1a3322]'}`}
+                          className={`text-xs px-2 py-1 rounded-md transition-colors ${isEditing ? 'bg-[var(--color-surface-hover)] text-[var(--color-muted)]' : 'bg-[var(--color-accent-green-bg)] text-[var(--color-accent-green)] hover:opacity-80'}`}
                         >
                           {isEditing ? 'Cerrar' : '+ Agregar'}
                         </button>
@@ -602,7 +680,7 @@ export default function FilamentosPage() {
                           <button
                             onClick={() => handleAddMaestro(key)}
                             disabled={savingMaestro || !newValor.trim()}
-                            className="bg-[#16a34a] hover:bg-[#15803d] text-white text-xs px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors"
+                            className="bg-[var(--color-brand)] hover:bg-black text-white text-xs px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors"
                           >
                             {savingMaestro ? '…' : 'OK'}
                           </button>
@@ -698,7 +776,7 @@ export default function FilamentosPage() {
                         return { ...d, estante: value, posicion }
                       })
                     }}
-                    className="flex-1 border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-1 focus:ring-[#3b82f6]"
+                    className="flex-1 border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
                   >
                     {opts.map(o => <option key={o}>{o}</option>)}
                   </select>
@@ -713,7 +791,7 @@ export default function FilamentosPage() {
                       <select
                         value={newDraft.posicion}
                         onChange={e => setNewDraft(d => d ? { ...d, posicion: e.target.value } : d)}
-                        className="flex-1 border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-1 focus:ring-[#3b82f6]"
+                        className="flex-1 border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm bg-[var(--color-surface)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
                       >
                         {disponibles.map(o => <option key={o}>{o}</option>)}
                       </select>
@@ -733,7 +811,7 @@ export default function FilamentosPage() {
             <div className="flex justify-end gap-3 mt-6">
               <button onClick={() => setShowAdd(false)} className="text-sm text-[var(--color-muted)] hover:text-[var(--color-text)] px-4 py-2">Cancelar</button>
               <button onClick={handleAdd} disabled={saving === 'new' || !newDraft.posicion}
-                className="bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors disabled:opacity-50">
+                className="bg-[var(--color-brand)] hover:bg-black text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors disabled:opacity-50">
                 {saving === 'new' ? 'Guardando…' : 'Agregar'}
               </button>
             </div>
