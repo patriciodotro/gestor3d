@@ -1,4 +1,5 @@
 'use client'
+import TallerHoy from './TallerHoy'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useHoy, agrupar, PillTipo, Pill, hora, productoDe, card, btnPrim, btnSec } from './mlUi'
@@ -49,6 +50,8 @@ export default function Hoy() {
       </header>
 
       {aviso && <div style={{ ...card, padding: '12px 16px', background: 'var(--color-brand-light)' }}>{aviso}</div>}
+
+      <TallerHoy />
 
       {datos && !datos.conectado && (
         <section style={{ ...card, padding: 28, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>

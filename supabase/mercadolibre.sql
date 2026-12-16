@@ -23,3 +23,7 @@ create table if not exists ml_etiquetado (
   updated_at timestamptz default now()
 );
 alter table ml_etiquetado enable row level security;
+
+-- Ventas por mes ya traidas de Mercado Libre (cache privada)
+create table if not exists ml_mes (mes text primary key, data jsonb not null, updated_at timestamptz default now());
+alter table ml_mes enable row level security;

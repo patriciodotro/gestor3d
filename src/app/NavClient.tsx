@@ -83,7 +83,7 @@ export default function NavClient() {
       style={{
         width: 240, flexShrink: 0, background: 'var(--color-surface)',
         borderRight: '1px solid var(--color-border)', padding: '22px 14px',
-        display: 'flex', flexDirection: 'column', gap: 22,
+        display: 'flex', flexDirection: 'column', gap: 16,
         position: 'sticky', top: 0, height: '100vh', overflowY: 'auto',
       }}
     >
@@ -110,7 +110,7 @@ export default function NavClient() {
                 href={it.href}
                 className="nav-link"
                 style={{
-                  display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10,
+                  display: 'flex', alignItems: 'center', gap: 10, padding: '5px 10px', borderRadius: 10,
                   textDecoration: 'none', fontSize: 14,
                   background: on ? 'var(--color-brand-light)' : undefined,
                   color: on ? 'var(--color-text)' : '#3F3D38',
@@ -119,7 +119,7 @@ export default function NavClient() {
               >
                 <span
                   style={{
-                    width: 30, height: 30, borderRadius: 8, flexShrink: 0,
+                    width: 28, height: 28, borderRadius: 8, flexShrink: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     background: on ? 'var(--color-accent)' : '#F4F3EF',
                     color: on ? '#1C1B19' : '#57534B',

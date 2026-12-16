@@ -47,9 +47,11 @@ async function pedirToken(params: Record<string, string>) {
   return data
 }
 
-export async function canjearCodigo(code: string) {
+export async function canjearCodigo(code: string, verificador?: string) {
   const { clientId, clientSecret, redirectUri } = mlConfig()
-  const data = await pedirToken({ grant_type: 'authorization_code', client_id: clientId, client_secret: clientSecret, code, redirect_uri: redirectUri })
+  const params: Record<string, string> = { grant_type: 'authorization_code', client_id: clientId, client_secret: clientSecret, code, redirect_uri: redirectUri }
+  if (verificador) params.code_verifier = verificador
+  const data = await pedirToken(params)
   return guardarToken(data)
 }
 
