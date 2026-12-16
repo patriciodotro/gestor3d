@@ -81,6 +81,22 @@ function nuevaParte(configGlobal: CalcConfig, base?: Partial<ParteImpresion>): P
 
 const SIN_CATEGORIA = 'Sin categoría'
 
+// Color suave por categoria (fondo, texto y acento), elegido en forma estable segun el nombre.
+const PALETA = [
+  { bg: '#FFF4CC', fg: '#8A6500', acento: '#F2B705' },
+  { bg: '#E3F1E7', fg: '#1F6B3A', acento: '#2E9E5B' },
+  { bg: '#E6EEFB', fg: '#1E3A8A', acento: '#3B6FD8' },
+  { bg: '#FDEBE1', fg: '#9A3412', acento: '#EA7A12' },
+  { bg: '#EFE8FB', fg: '#5B21B6', acento: '#8B5CF6' },
+  { bg: '#FCE7F1', fg: '#9D174D', acento: '#E0559A' },
+  { bg: '#E0F3F2', fg: '#0F5F5A', acento: '#14A39A' },
+]
+const colorCategoria = (nombre: string) => {
+  let h = 0
+  for (const ch of nombre || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return PALETA[h % PALETA.length]
+}
+
 // ── Estilos compartidos ─────────────────────────────────
 const S = {
   card: { background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 16, overflow: 'hidden' } as React.CSSProperties,
@@ -1192,14 +1208,17 @@ export default function ProductosPage() {
     const precio = p.precio_venta_sugerido || p.precio || 0
     const minutos = (p.tiempo_horas || 0) * 60 + (p.minutos_impresion || 0)
     const stock = p.stock ?? 0
+    const col = colorCategoria(p.categoria?.trim() || SIN_CATEGORIA)
+    const ganancia = precioML && costoTotal ? precioML - costoTotal : 0
+    const margen = precioML ? Math.round((ganancia / precioML) * 100) : 0
     return (
-      <div className="pg-card" style={S.card} onClick={() => setModal({ producto: p })}>
-        <div style={{ position: 'relative', aspectRatio: '4 / 3', width: '100%', background: 'var(--color-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <div className="pg-card" style={{ ...S.card, borderTop: `4px solid ${col.acento}` }} onClick={() => setModal({ producto: p })}>
+        <div style={{ position: 'relative', aspectRatio: '4 / 3', width: '100%', background: `linear-gradient(160deg, ${col.bg}, #FFFFFF)`, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {p.foto_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.foto_url} alt={p.nombre} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#C9C5BB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" /></svg>
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke={col.acento} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" /></svg>
           )}
           {p.marca && (
             <span style={{ position: 'absolute', top: 10, left: 10, width: 36, height: 36, borderRadius: '50%', background: '#fff', border: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1214,11 +1233,11 @@ export default function ProductosPage() {
         <div style={{ padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div>
             <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0, lineHeight: 1.3 }}>{p.nombre}</h3>
-            <span style={{ fontSize: 12, color: 'var(--color-muted)' }}>{p.categoria || SIN_CATEGORIA}</span>
+            <span style={{ display: 'inline-block', marginTop: 4, fontSize: 12, fontWeight: 600, padding: '2px 9px', borderRadius: 999, background: col.bg, color: col.fg }}>{p.categoria || SIN_CATEGORIA}</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <div style={{ background: 'var(--color-surface-2)', borderRadius: 10, padding: '6px 10px' }}>
-              <div style={{ fontSize: 11, color: 'var(--color-muted)' }}>Mercado Libre</div>
+            <div style={{ background: '#FFF8DC', borderRadius: 10, padding: '6px 10px' }}>
+              <div style={{ fontSize: 11, color: '#8A6500' }}>Mercado Libre</div>
               <div style={{ fontSize: 15, fontWeight: 700 }}>{precioML ? $$(precioML) : '-'}</div>
             </div>
             <div style={{ background: 'var(--color-surface-2)', borderRadius: 10, padding: '6px 10px' }}>
@@ -1226,6 +1245,17 @@ export default function ProductosPage() {
               <div style={{ fontSize: 15, fontWeight: 700 }}>{costoTotal ? $$(costoTotal) : '-'}</div>
             </div>
           </div>
+          {ganancia > 0 && (
+            <div title="Precio de Mercado Libre menos el costo, antes de comisión y envío" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 11, color: 'var(--color-muted)' }}>Margen bruto</span>
+              <div style={{ flex: 1, height: 6, borderRadius: 999, background: 'var(--color-surface-hover)', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${Math.max(0, Math.min(100, margen))}%`, background: margen >= 40 ? '#16A34A' : margen >= 20 ? '#E8B400' : '#DC2626' }} />
+              </div>
+              <span style={{ fontSize: 12, fontWeight: 700, color: margen >= 40 ? 'var(--color-accent-green)' : margen >= 20 ? 'var(--color-accent-yellow)' : 'var(--color-accent-red)' }}>
+                {$$(ganancia)} · {margen}%
+              </span>
+            </div>
+          )}
           <div style={{ display: 'flex', gap: 10, fontSize: 12, color: 'var(--color-muted)', flexWrap: 'wrap' as const }}>
             <span>{Math.floor(minutos / 60)} h {minutos % 60} min</span>
             <span>·</span>
@@ -1266,7 +1296,7 @@ export default function ProductosPage() {
           ['Sin stock', productos.filter(p => !(p.stock && p.stock > 0)).length, 'Para producir', ''],
         ] as [string, number, string, string][]).map(([t, v, d, m]) => (
           <button key={t} onClick={() => m && setMarcaFiltro(m as 'todas' | 'Wuly' | 'Lenga')} style={{
-            textAlign: 'left' as const, background: 'var(--color-surface)', borderRadius: 16, padding: '12px 16px', cursor: m ? 'pointer' : 'default', fontFamily: 'inherit',
+            textAlign: 'left' as const, background: t === 'Wuly' ? 'linear-gradient(135deg, #FFF4CC, #FFFFFF)' : t === 'Lenga' ? 'linear-gradient(135deg, #E4ECE6, #FFFFFF)' : t === 'Sin stock' ? 'linear-gradient(135deg, #FDECEC, #FFFFFF)' : 'var(--color-surface)', borderRadius: 16, padding: '12px 16px', cursor: m ? 'pointer' : 'default', fontFamily: 'inherit',
             border: m && marcaFiltro === m && m !== 'todas' ? '1px solid var(--color-text)' : '1px solid var(--color-border)',
           }}>
             <div style={{ fontSize: 13, color: 'var(--color-muted)' }}>{t}</div>
@@ -1319,7 +1349,8 @@ export default function ProductosPage() {
         grupos.map(g => (
           <div key={g.categoria} style={{ marginBottom: 28 }}>
             {catFiltro === 'todos' && (
-              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-muted)', textTransform: 'uppercase' as const, letterSpacing: '0.06em', marginBottom: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: colorCategoria(g.categoria).fg, textTransform: 'uppercase' as const, letterSpacing: '0.06em', marginBottom: 12 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 3, background: colorCategoria(g.categoria).acento }} />
                 {g.categoria} <span style={{ opacity: 0.6, fontWeight: 400 }}>({g.items.length})</span>
               </div>
             )}
