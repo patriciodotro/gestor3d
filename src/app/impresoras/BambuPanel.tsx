@@ -9,7 +9,7 @@ type ImpGestor = { id: string; nombre: string; horas_impresion: number; bambu_de
 
 const ESTADOS: Record<string, [string, string]> = {
   RUNNING: ['Imprimiendo', 'azul'], PREPARE: ['Preparando', 'azul'], PAUSE: ['En pausa', 'amarillo'], FAILED: ['Falló', 'rojo'],
-  FINISH: ['Terminó', 'verde'], SUCCESS: ['Terminó', 'verde'], IDLE: ['Libre', 'verde'], OFFLINE: ['Apagada', 'gris'],
+  FINISH: ['Libre · terminó', 'verde'], SUCCESS: ['Libre · terminó', 'verde'], FAIL: ['Falló la última', 'rojo'], IDLE: ['Libre', 'verde'], OFFLINE: ['Apagada', 'gris'],
 }
 const hora = (d: string) => new Date(d).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
 const fechaHora = (d: string) => new Date(d).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -38,7 +38,7 @@ export default function BambuPanel({ onCambio }: { onCambio: () => void }) {
   useEffect(() => { cargar(); cargarImps() }, [])
   // Mientras alguna imprime, se refresca cada 2 minutos.
   useEffect(() => {
-    if (!est?.impresoras?.some(i => i.actual)) return
+    if (!est?.impresoras?.some(i => i.actual || i.estado === 'RUNNING')) return
     const t = setInterval(() => cargar(), 120e3)
     return () => clearInterval(t)
   }, [est])
@@ -97,12 +97,12 @@ export default function BambuPanel({ onCambio }: { onCambio: () => void }) {
   )
 
   const lista = est.impresoras || []
-  const imprimiendo = lista.filter(i => i.actual).length
+  const imprimiendo = lista.filter(i => i.actual || i.estado === 'RUNNING').length
   return (
     <>
       <Kpis>
         <Kpi titulo="Imprimiendo ahora" valor={imprimiendo} detalle={`de ${lista.length} impresora${lista.length === 1 ? '' : 's'}`} fondo="linear-gradient(135deg,#E3F2FD,#fff)" />
-        <Kpi titulo="Libres" valor={lista.filter(i => i.online && !i.actual).length} detalle="Encendidas sin imprimir" fondo="linear-gradient(135deg,#E8F5E9,#fff)" />
+        <Kpi titulo="Libres" valor={lista.filter(i => i.online && !i.actual && i.estado !== 'RUNNING').length} detalle="Encendidas sin imprimir" fondo="linear-gradient(135deg,#E8F5E9,#fff)" />
         <Kpi titulo="Horas últimos 30 días" valor={num(lista.reduce((s, i) => s + i.horas30, 0))} detalle="Todas las impresoras" />
         <Kpi titulo="Filamento 30 días" valor={`${num(lista.reduce((s, i) => s + i.gramos30, 0) / 1000, 2)} kg`} detalle="Según Bambu" fondo="linear-gradient(135deg,#FFF4CC,#fff)" />
       </Kpis>
@@ -131,7 +131,7 @@ export default function BambuPanel({ onCambio }: { onCambio: () => void }) {
                       {i.actual.progreso != null && <div style={{ height: 8, borderRadius: 999, background: '#fff', overflow: 'hidden' }}><div style={{ height: '100%', width: `${i.actual.progreso}%`, background: '#2563EB' }} /></div>}
                       <div style={{ fontSize: 12, color: 'var(--color-muted)' }}>Empezó {hora(i.actual.inicio)}{i.actual.finEstimado ? ` · termina cerca de las ${hora(i.actual.finEstimado)}` : ''}{i.actual.progreso != null ? ` · ~${i.actual.progreso}%` : ''}</div>
                     </div>
-                  ) : <div style={{ fontSize: 13, color: 'var(--color-muted)' }}>{i.online ? 'Lista para imprimir.' : 'Apagada o sin conexión.'}</div>}
+                  ) : <div style={{ fontSize: 13, color: 'var(--color-muted)' }}>{i.estado === 'RUNNING' ? 'Imprimiendo (Bambu no informa el detalle de esta impresión).' : i.estado === 'FAIL' ? 'La última impresión falló: revisá la cama antes de mandar otra.' : i.online ? 'Lista para imprimir.' : 'Apagada o sin conexión.'}</div>}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, fontSize: 12 }}>
                     <div><div style={{ color: 'var(--color-muted)' }}>Horas en la nube</div><b>{num(i.horasTotales, 1)} h</b></div>
                     <div><div style={{ color: 'var(--color-muted)' }}>Impresiones</div><b>{i.impresiones}</b>{i.fallidas ? <span style={{ color: 'var(--color-accent-red)' }}> · {i.fallidas} fallas</span> : null}</div>
