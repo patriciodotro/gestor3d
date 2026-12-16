@@ -238,7 +238,7 @@ export default function CalculadoraPage() {
     <div style={{ maxWidth: 1080, margin: '0 auto', padding: 24 }}>
       {/* Título a todo el ancho */}
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>Calculadora FDM</h1>
+        <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', margin: 0, color: 'var(--color-text)' }}>Calculadora FDM</h1>
         <p style={{ fontSize: 13, color: 'var(--color-muted)', marginTop: 4 }}>Calculá el costo real de tu impresión</p>
       </div>
 

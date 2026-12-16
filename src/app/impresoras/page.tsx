@@ -101,10 +101,10 @@ export default function ImpresorasPage() {
   ]
 
   return (
-    <div>
+    <div style={{ maxWidth: 1180, margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--color-text)' }}>Impresoras</h1>
+          <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', margin: 0, color: 'var(--color-text)' }}>Impresoras</h1>
           <p style={{ fontSize: 13, color: 'var(--color-muted)', marginTop: 2 }}>Horas de uso y mantenimiento de la flota</p>
         </div>
         <button style={S.btn('primary')} onClick={abrirNueva}>+ Agregar impresora</button>
