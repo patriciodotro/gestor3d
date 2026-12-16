@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import BambuPanel from './BambuPanel'
 import { createClient } from '@supabase/supabase-js'
 
 const supabase = createClient(
@@ -105,10 +106,15 @@ export default function ImpresorasPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
           <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', margin: 0, color: 'var(--color-text)' }}>Impresoras</h1>
-          <p style={{ fontSize: 13, color: 'var(--color-muted)', marginTop: 2 }}>Horas de uso y mantenimiento de la flota</p>
+          <p style={{ fontSize: 13, color: 'var(--color-muted)', marginTop: 2 }}>Estado en vivo, horas de uso y mantenimiento</p>
         </div>
         <button style={S.btn('primary')} onClick={abrirNueva}>+ Agregar impresora</button>
       </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginBottom: 28 }}>
+        <BambuPanel onCambio={cargar} />
+      </div>
+      <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 12px' }}>Mantenimiento</h2>
 
       {loading ? (
         <p style={{ color: 'var(--color-muted)' }}>Cargando...</p>
