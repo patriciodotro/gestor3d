@@ -30,7 +30,8 @@ export async function guardarToken(t: { accessToken: string; refreshToken?: stri
 }
 
 async function tokenValido() {
-  const { data } = await adminDb().from('bambu_tokens').select('*').eq('id', 1).maybeSingle()
+  const { data, error } = await adminDb().from('bambu_tokens').select('*').eq('id', 1).maybeSingle()
+  if (error) throw new Error('Supabase: ' + error.message)
   if (!data) return null
   // Renueva si faltan menos de 7 dias.
   if (data.refresh_token && data.expires_at && new Date(data.expires_at).getTime() - Date.now() < 7 * 864e5) {
