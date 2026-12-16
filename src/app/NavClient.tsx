@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 // Iconos de linea (24x24). Un solo path por icono.
 const ICON = {
@@ -76,12 +77,51 @@ function Logo({ src, nombre }: { src: string; nombre: string }) {
   )
 }
 
+// Accesos de la barra inferior en el celular (lo de todos los dias).
+const RAPIDOS: Item[] = [
+  { href: '/', label: 'Hoy', icon: ICON.hoy },
+  { href: '/armado', label: 'Armado', icon: ICON.armado },
+  { href: '/produccion', label: 'Producción', icon: ICON.produccion },
+  { href: '/impresoras', label: 'Impresoras', icon: ICON.impresoras },
+]
+const ICONO_MENU = 'M4 7h16M4 12h16M4 17h16'
+
+const icono = (d: string, size = 18) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
+
 export default function NavClient() {
   const pathname = usePathname()
   const activo = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
+  const [abierto, setAbierto] = useState(false)
+  // Al cambiar de pantalla se cierra el menu del celular.
+  useEffect(() => { setAbierto(false) }, [pathname])
+  const actual = SECCIONES.flatMap(s => s.items).find(it => activo(it.href))
 
   return (
+    <>
+    {/* Barra superior (solo celular) */}
+    <header className="app-topbar">
+      <button className="app-topbar-btn" onClick={() => setAbierto(true)} aria-label="Abrir menú">{icono(ICONO_MENU, 22)}</button>
+      <span style={{ fontFamily: "'Fredoka', 'Inter', sans-serif", fontWeight: 600, fontSize: 19 }}>
+        Gestor <span style={{ background: 'var(--color-accent)', borderRadius: 6, padding: '0 5px' }}>3D</span>
+      </span>
+      <span style={{ fontSize: 13, color: 'var(--color-muted)', marginLeft: 'auto', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{actual?.label}</span>
+    </header>
+    {abierto && <div className="app-nav-fondo" onClick={() => setAbierto(false)} />}
+
+    {/* Barra inferior (solo celular) */}
+    <nav className="app-bottombar" aria-label="Accesos rápidos">
+      {RAPIDOS.map(it => (
+        <Link key={it.href} href={it.href} className={activo(it.href) ? 'on' : ''}>
+          <span className="ico">{icono(it.icon, 20)}</span>{it.label}
+        </Link>
+      ))}
+      <button onClick={() => setAbierto(true)} className={abierto ? 'on' : ''}><span className="ico">{icono(ICONO_MENU, 20)}</span>Más</button>
+    </nav>
+
     <aside
+      className={`app-nav${abierto ? ' abierto' : ''}`}
       style={{
         width: 240, flexShrink: 0, background: 'var(--color-surface)',
         borderRight: '1px solid var(--color-border)', padding: '22px 14px',
@@ -138,5 +178,6 @@ export default function NavClient() {
         </nav>
       ))}
     </aside>
+    </>
   )
 }

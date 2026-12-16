@@ -3,7 +3,12 @@ import NavClient from './NavClient'
 
 export const metadata = {
   title: 'Gestor 3D · Wuly y Lenga',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: 'Gestor 3D', statusBarStyle: 'default' },
+  icons: { icon: '/icono-192.png', apple: '/icono-180.png' },
 }
+
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#F6F5F1' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,9 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         `}</style>
       </head>
       <body>
-        <div style={{ display: 'flex', minHeight: '100vh' }}>
+        <div className="app-shell">
           <NavClient />
-          <main style={{ flex: 1, minWidth: 0, padding: '28px 36px 48px', background: 'var(--color-bg)' }}>{children}</main>
+          <main className="app-main">{children}</main>
         </div>
       </body>
     </html>

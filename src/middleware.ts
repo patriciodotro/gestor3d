@@ -21,5 +21,5 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // Mercado Libre llama a /api/ml/notificaciones sin clave; los archivos estaticos tampoco la necesitan.
-  matcher: ['/((?!api/ml/notificaciones|_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!api/ml/notificaciones|_next/static|_next/image|favicon.ico|manifest.webmanifest|icono-).*)'],
 }

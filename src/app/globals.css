@@ -67,3 +67,51 @@ input[type="date"], input[type="number"] {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #D5D2CA; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #BDB9AF; }
+
+/* ===== Estructura y celular ===== */
+.app-shell { display: flex; min-height: 100vh; }
+.app-main { flex: 1; min-width: 0; padding: 28px 36px 48px; background: var(--color-bg); }
+.app-topbar, .app-bottombar, .app-nav-fondo { display: none; }
+
+@media (max-width: 900px) {
+  .app-shell { display: block; }
+  .app-main { padding: 72px 14px calc(92px + env(safe-area-inset-bottom)); }
+
+  .app-topbar {
+    display: flex; align-items: center; gap: 10px; position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    height: 56px; padding: 0 12px; padding-top: env(safe-area-inset-top);
+    background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--color-border);
+  }
+  .app-topbar-btn { width: 40px; height: 40px; border: none; background: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--color-text); }
+
+  /* Menu lateral: se desliza desde la izquierda */
+  .app-nav { position: fixed !important; top: 0; left: 0; bottom: 0; z-index: 60; height: 100dvh !important; width: 82vw !important; max-width: 300px;
+    transform: translateX(-105%); transition: transform .2s ease; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+  .app-nav.abierto { transform: none; }
+  .app-nav .nav-link { padding: 9px 10px !important; font-size: 15px !important; }
+  .app-nav-fondo { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 50; }
+
+  .app-bottombar {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-top: 1px solid var(--color-border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .app-bottombar a, .app-bottombar button {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: none; background: none;
+    font: 600 11px Inter, sans-serif; color: var(--color-muted); text-decoration: none;
+  }
+  .app-bottombar .ico { width: 40px; height: 28px; border-radius: 99px; display: flex; align-items: center; justify-content: center; }
+  .app-bottombar .on { color: var(--color-text); }
+  .app-bottombar .on .ico { background: var(--color-accent); }
+
+  /* Pantallas: todo en una columna, indicadores de a dos, titulos mas chicos */
+  .app-main h1 { font-size: 24px !important; }
+  .app-main [style*="minmax(300px"], .app-main [style*="minmax(320px"], .app-main [style*="minmax(330px"], .app-main [style*="minmax(340px"],
+  .app-main [style*="minmax(280px"], .app-main [style*="minmax(0, 2fr)"], .app-main [style*="minmax(0, 1.25fr)"], .app-main [style*="1fr 1fr 1fr"] { grid-template-columns: 1fr !important; }
+  .app-main [style*="minmax(200px"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .app-main [style*="minmax(200px"] > * { padding: 10px 12px !important; }
+  .app-main [style*="minmax(200px"] > * > div:nth-child(2) { font-size: 22px !important; }
+  .app-main input, .app-main select, .app-main textarea { font-size: 16px !important; } /* evita el zoom del iPhone */
+  .app-main table { font-size: 13px; }
+  .app-main header { gap: 10px !important; }
+}
