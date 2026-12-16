@@ -13,6 +13,13 @@ const ICON = {
   impresoras: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z',
   calculadora: 'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2',
   impuestos: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',
+  produccion: 'M4 20h16M6 20V10l4 3V10l4 3V6l4 3v11',
+  pedidos: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  compras: 'M3 4h2l2 11h11l2-8H6M9 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01',
+  precios: 'M3 12l9-9h8v8l-9 9zM15 8a1 1 0 1 0 0-.01',
+  monotributo: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  finanzas: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  flex: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01',
 }
 
 type Item = { href: string; label: string; icon: string }
@@ -23,6 +30,9 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
     items: [
       { href: '/', label: 'Hoy', icon: ICON.hoy },
       { href: '/armado', label: 'Armado y etiquetado', icon: ICON.armado },
+      { href: '/flex', label: 'Envíos Flex', icon: ICON.flex },
+      { href: '/produccion', label: 'Producción', icon: ICON.produccion },
+      { href: '/pedidos', label: 'Pedidos otros canales', icon: ICON.pedidos },
       { href: '/presupuestos', label: 'Presupuestos', icon: ICON.presupuestos },
     ],
   },
@@ -33,13 +43,17 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { href: '/inventario/filamentos', label: 'Filamentos', icon: ICON.filamentos },
       { href: '/insumos', label: 'Insumos y empaque', icon: ICON.insumos },
       { href: '/impresoras', label: 'Impresoras', icon: ICON.impresoras },
+      { href: '/compras', label: 'Lista de compras', icon: ICON.compras },
       { href: '/calculadora', label: 'Calculadora', icon: ICON.calculadora },
     ],
   },
   {
     titulo: 'Administración',
     items: [
+      { href: '/finanzas', label: 'Finanzas', icon: ICON.finanzas },
+      { href: '/precios', label: 'Precios en ML', icon: ICON.precios },
       { href: '/impuestos', label: 'Impuestos', icon: ICON.impuestos },
+      { href: '/monotributo', label: 'Monotributo', icon: ICON.monotributo },
     ],
   },
 ]
