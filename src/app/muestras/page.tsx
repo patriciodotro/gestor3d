@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { zipSync } from 'fflate'
 import { supabase } from '@/lib/supabase'
+import { colorHex } from '@/lib/colores'
 import { armarMuestra, a3mf, nombreArchivo, vistaPrevia, type DatosMuestra } from '@/lib/muestra'
 import { Pagina, Kpis, Kpi, Seccion, Pill, Vacio, btn, input, label, card } from '../ui'
 
-type Fil = { marca: string; material: string; tipo: string; color: string }
+type Fil = { marca: string; material: string; tipo: string; color: string; estante?: string; posicion?: string }
 type Muestra = { id: string; marca: string; material: string; acabado: string; color: string; hecha: boolean; fecha_hecha?: string | null; notas?: string | null }
-type Item = DatosMuestra & { clave: string; rollos: number; muestra?: Muestra }
+type Item = DatosMuestra & { clave: string; rollos: number; muestra?: Muestra; ver: { color: string; material: string; tipo: string; marca: string }; lugares: string[] }
 
 const norm = (s: string) => (s || '').trim().toUpperCase()
 const claveDe = (d: DatosMuestra) => [d.marca, d.material, d.acabado, d.color].map(norm).join('|')
@@ -64,7 +65,7 @@ export default function Muestras() {
 
   async function cargar() {
     const [f, m] = await Promise.all([
-      supabase.from('filamentos').select('marca, material, tipo, color'),
+      supabase.from('filamentos').select('marca, material, tipo, color, estante, posicion'),
       fetch('/api/muestras', { cache: 'no-store' }).then(r => r.json()),
     ])
     setFils((f.data || []) as Fil[])
@@ -92,15 +93,17 @@ export default function Muestras() {
     for (const f of fils) {
       const d = { marca: norm(f.marca), material: norm(f.material), acabado: acabadoDe(f.tipo), color: norm(f.color) }
       const k = claveDe(d)
-      const it = m.get(k) || { ...d, clave: k, rollos: 0 }
-      it.rollos++; m.set(k, it)
+      const it = m.get(k) || { ...d, clave: k, rollos: 0, ver: { color: f.color, material: f.material, tipo: f.tipo, marca: f.marca }, lugares: [] }
+      it.rollos++
+      if (f.posicion || f.estante) it.lugares.push([f.posicion, f.estante].filter(Boolean).join(' '))
+      m.set(k, it)
     }
     for (const mu of muestras) {
       const d = { marca: norm(mu.marca), material: norm(mu.material), acabado: norm(mu.acabado), color: norm(mu.color) }
       const k = claveDe(d)
-      m.set(k, { ...(m.get(k) || { ...d, clave: k, rollos: 0 }), muestra: mu })
+      m.set(k, { ...(m.get(k) || { ...d, clave: k, rollos: 0, ver: { color: mu.color, material: mu.material, tipo: mu.acabado, marca: mu.marca }, lugares: [] }), muestra: mu })
     }
-    return Array.from(m.values()).sort((a, b) => (a.marca + a.material + a.acabado + a.color).localeCompare(b.marca + b.material + b.acabado + b.color))
+    return Array.from(m.values()).sort((a, b) => (a.color + a.material + a.acabado + a.marca).localeCompare(b.color + b.material + b.acabado + b.marca))
   }, [fils, muestras])
   const faltan = items.filter(i => !i.muestra?.hecha)
   const hechas = items.filter(i => i.muestra?.hecha)
@@ -143,7 +146,7 @@ export default function Muestras() {
   const actual = items.find(i => i.clave === claveDe(form))
 
   return (
-    <Pagina titulo="Muestras de filamento" subtitulo="Qué muestras te faltan imprimir según los filamentos que tenés, y el generador para bajar cada una lista para Bambu Studio."
+    <Pagina titulo="Muestras de filamento" subtitulo="Qué muestras te faltan imprimir y el generador para bajar cada una lista para Bambu Studio. Cuando cargás un filamento nuevo en Filamentos, aparece solo en la lista de pendientes."
       acciones={<button style={btn()} onClick={bajarTodas} disabled={!faltan.length || !!ocupado}>{ocupado === 'todas' ? 'Armando…' : `Bajar las ${faltan.length} que faltan (.zip)`}</button>}>
       {error && <div style={{ ...card, padding: '12px 16px', background: 'var(--color-accent-red-bg)', color: 'var(--color-accent-red)' }}>{error}</div>}
       <Kpis>
@@ -180,10 +183,11 @@ export default function Muestras() {
           </label>}>
           {lista.length === 0 ? <div style={{ padding: 20, color: 'var(--color-muted)' }}>{items.length ? '¡Tenés todas las muestras impresas!' : 'Cargando…'}</div> : lista.map((it, k) => (
             <div key={it.clave} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', borderTop: k ? '1px solid var(--color-border)' : 'none', background: it.clave === claveDe(form) ? 'var(--color-brand-light)' : undefined }}>
-              <input type="checkbox" checked={!!it.muestra?.hecha} onChange={e => marcar(it, e.target.checked)} style={{ width: 18, height: 18 }} aria-label="Impresa" />
+              <input type="checkbox" checked={!!it.muestra?.hecha} onChange={e => marcar(it, e.target.checked)} style={{ width: 18, height: 18, flexShrink: 0 }} aria-label="Impresa" />
+              <span style={{ width: 30, height: 30, borderRadius: 99, flexShrink: 0, background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), transparent 45%), ${colorHex(it.ver.color)}`, boxShadow: 'inset 0 -3px 0 rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.08)' }} />
               <div style={{ flex: 1, minWidth: 0, cursor: 'pointer' }} onClick={() => setForm({ marca: it.marca, material: it.material, acabado: it.acabado, color: it.color })}>
-                <div style={{ fontWeight: 600, fontSize: 14 }}>{it.color}</div>
-                <div style={{ fontSize: 12, color: 'var(--color-muted)' }}>{[it.marca, it.material, it.acabado].filter(Boolean).join(' · ')}{it.rollos ? ` · ${it.rollos} rollo${it.rollos > 1 ? 's' : ''}` : ' · agregada a mano'}</div>
+                <div style={{ fontWeight: 600, fontSize: 14 }}>{it.ver.color}</div>
+                <div style={{ fontSize: 12, color: 'var(--color-muted)' }}>{[`${it.ver.material} ${it.ver.tipo || ''}`.trim(), it.ver.marca].filter(Boolean).join(' · ')}{it.rollos ? ` · ${it.rollos} bobina${it.rollos > 1 ? 's' : ''}${it.lugares.length ? ` (${it.lugares.join(', ')})` : ''}` : ' · agregada a mano'}</div>
               </div>
               {it.muestra?.hecha && <Pill tono="verde">Impresa</Pill>}
               <button style={{ ...btn(), height: 32, padding: '0 10px' }} onClick={() => bajar(it)} disabled={!!ocupado} title="Descargar 3MF">3MF</button>

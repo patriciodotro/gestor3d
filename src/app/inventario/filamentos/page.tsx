@@ -1,5 +1,6 @@
 'use client'
 
+import { colorHex } from '@/lib/colores'
 import { useEffect, useState, useCallback } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
@@ -71,17 +72,6 @@ const NIVEL_DOT: Record<string, string> = {
 }
 
 // Color aproximado para dibujar el circulo de cada bobina segun el nombre del color.
-const COLOR_HEX: [string, string][] = [
-  ['negro', '#1C1B19'], ['blanco', '#F4F3EF'], ['gris', '#8A867C'], ['plata', '#C0C0C0'], ['rojo', '#C62828'],
-  ['bordo', '#7B1E2B'], ['naranja', '#EA7A12'], ['amarillo', '#F2B705'], ['dorado', '#C9A227'], ['verde', '#2E7D4F'],
-  ['celeste', '#7CC4E8'], ['azul', '#1F4FA3'], ['violeta', '#6D3FB5'], ['lila', '#B79CE0'], ['rosa', '#EC8DB5'],
-  ['fucsia', '#D6337F'], ['marron', '#7A4E2D'], ['madera', '#A47148'], ['beige', '#E3D3B5'], ['piel', '#E8C1A0'],
-  ['transparente', '#DCEBF3'], ['natural', '#EEE6D4'], ['cobre', '#B5673A'], ['bronce', '#9C6B30'],
-]
-const colorHex = (nombre: string) => {
-  const n = (nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  return COLOR_HEX.find(([k]) => n.includes(k))?.[1] ?? '#D5D2CA'
-}
 // Cuanto "lleno" esta cada nivel, para la barra de la tarjeta (0 a 4).
 const NIVEL_PESO: Record<string, number> = { 'Cerrado': 4, 'Lleno': 4, 'Tres cuartos': 3, 'Medio': 2, 'Poco': 1 }
 
