@@ -18,6 +18,7 @@ export type Cliente = {
 export type Producto = {
   id: string
   nombre: string
+  marca?: string | null
   categoria: string
   precio: number
   stock: number
