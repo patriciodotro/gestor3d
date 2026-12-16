@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import type { EstadoBambu } from '@/lib/bambu'
+import Analisis from './Analisis'
 import { Seccion, Pill, Kpis, Kpi, Barra, btn, input, label, card, num } from '../ui'
 
 type ImpGestor = { id: string; nombre: string; horas_impresion: number; bambu_dev_id?: string | null; intervalo_mantenimiento?: number | null; horas_base_fecha?: string | null }
@@ -255,6 +256,8 @@ export default function BambuPanel({ onCambio, onConectado }: { onCambio: () => 
           })}
         </div>
       </section>
+
+      <Analisis historial={historial} impresoras={lista} />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(280px, 1fr)', gap: 20, alignItems: 'start' }}>
         <Seccion titulo={`Historial de impresiones · ${histFiltrado.length}`} pad={false} extra={
