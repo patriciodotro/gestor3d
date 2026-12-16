@@ -62,18 +62,20 @@ function armar(bind: any, tasks: any): EstadoBambu {
   const fil = new Map<string, { color: string; tipo: string; gramos: number }>()
   const impresoras = devices.map(d => {
     const mias = hits.filter(t => t.deviceId === d.dev_id)
-    const enCurso = mias.find(t => t.startTime && (!t.endTime || new Date(t.endTime) < new Date(t.startTime)) && String(d.print_status).toUpperCase() === 'RUNNING')
+    // status de tarea: 2 terminada, 3 fallida, 4 imprimiendo. Estado del equipo: RUNNING/ACTIVE/PREPARE/PAUSE = ocupada.
+    const ocupada = ['RUNNING', 'ACTIVE', 'PREPARE', 'PAUSE', 'SLICING'].includes(String(d.print_status).toUpperCase())
+    const enCurso = ocupada ? mias.find(t => t.status === 4) : undefined
     let actual = null
     if (enCurso) {
       const ini = new Date(enCurso.startTime).getTime()
       const fin = enCurso.costTime ? ini + enCurso.costTime * 1000 : null
       actual = { titulo: enCurso.title || 'Impresión', inicio: enCurso.startTime, finEstimado: fin ? new Date(fin).toISOString() : null, progreso: fin ? Math.max(0, Math.min(99, Math.round(((Date.now() - ini) / (fin - ini)) * 100))) : null, portada: enCurso.cover }
     }
-    const terminadas = mias.filter(t => t.endTime && t !== enCurso)
+    const terminadas = mias.filter(t => (t.status === 2 || t.status === 3) && t.startTime)
     const segs = (t: any) => (t.endTime && t.startTime ? Math.max(0, (new Date(t.endTime).getTime() - new Date(t.startTime).getTime()) / 1000) : t.costTime || 0)
     return {
       id: d.dev_id, nombre: d.name || d.dev_id, modelo: d.dev_product_name || d.dev_model_name || '', online: !!d.online,
-      estado: String(d.print_status || (d.online ? 'IDLE' : 'OFFLINE')).toUpperCase(), actual,
+      estado: ocupada ? 'RUNNING' : String(d.print_status || (d.online ? 'IDLE' : 'OFFLINE')).toUpperCase(), actual,
       horasTotales: Math.round(terminadas.reduce((s, t) => s + segs(t), 0) / 36) / 100,
       horas30: Math.round(terminadas.filter(t => new Date(t.startTime).getTime() > hace30).reduce((s, t) => s + segs(t), 0) / 36) / 100,
       impresiones: terminadas.length,
@@ -97,7 +99,7 @@ function armar(bind: any, tasks: any): EstadoBambu {
     conectado: true,
     actualizado: new Date().toISOString(),
     impresoras,
-    ultimas: hits.filter(t => t.endTime).slice(0, 15).map(t => ({
+    ultimas: hits.filter(t => t.status === 2 || t.status === 3).slice(0, 15).map(t => ({
       titulo: t.title || 'Impresión', impresora: nombreDe.get(t.deviceId) || t.deviceName || '', inicio: t.startTime,
       minutos: Math.round((t.costTime || 0) / 60), gramos: Math.round(t.weight || 0), ok: t.status !== 3,
       colores: (t.amsDetailMapping || []).map((a: any) => ({ color: (a.sourceColor || a.targetColor || '').slice(0, 6), tipo: a.filamentType || '', gramos: Math.round(a.weight || 0) })),
@@ -106,20 +108,22 @@ function armar(bind: any, tasks: any): EstadoBambu {
   }
 }
 
-// Diagnostico temporal: forma de la respuesta de tareas (sin tokens ni codigos).
-export async function diagnosticoBambu() {
-  const tok = await tokenValido()
-  if (!tok) return { conectado: false }
-  const out: any = {}
-  for (const q of ['?limit=20', '?limit=100', '?limit=20&offset=20', '?limit=20&after=1', '?pageSize=100&page=2']) {
-    try {
-      const j = await bambuGet('/v1/user-service/my/tasks' + q, tok.access_token)
-      out[q] = { claves: Object.keys(j), total: j.total, n: (j.hits || []).length, primeros: (j.hits || []).slice(0, 2).map((t: any) => ({ id: t.id, status: t.status, startTime: t.startTime, endTime: t.endTime, costTime: t.costTime, deviceId: t.deviceId, campos: Object.keys(t) })) }
-    } catch (e: any) { out[q] = e.message }
+// Historial compacto de impresiones (para horas y filamento). Se trae completo una vez y despues solo lo nuevo.
+const compacta = (t: any) => ({ id: t.id, deviceId: t.deviceId, deviceName: t.deviceName, status: t.status, title: t.title, cover: t.cover, startTime: t.startTime, endTime: t.endTime, costTime: t.costTime, weight: t.weight, amsDetailMapping: (t.amsDetailMapping || []).map((a: any) => ({ sourceColor: a.sourceColor, targetColor: a.targetColor, filamentType: a.filamentType, targetFilamentType: a.targetFilamentType, weight: a.weight })) })
+
+async function traerHistorial(token: string, previo: any[] | null) {
+  const porId = new Map<string, any>((previo || []).map(t => [String(t.id), t]))
+  const primera = await bambuGet('/v1/user-service/my/tasks?limit=100&offset=0', token)
+  for (const t of primera.hits || []) porId.set(String(t.id), compacta(t))
+  const total = Math.min(primera.total || 0, 3000)
+  // Primera vez (o si faltan muchas): pagina todo, de a 100.
+  if (!previo || porId.size < total - 100) {
+    for (let off = 100; off < total; off += 100) {
+      const j = await bambuGet(`/v1/user-service/my/tasks?limit=100&offset=${off}`, token)
+      for (const t of j.hits || []) porId.set(String(t.id), compacta(t))
+    }
   }
-  const bind = await bambuGet('/v1/iot-service/api/user/bind', tok.access_token)
-  out.bind = (bind.devices || []).map((d: any) => ({ name: d.name, print_status: d.print_status, campos: Object.keys(d).filter(k => !/access|code|key/i.test(k)) }))
-  return out
+  return Array.from(porId.values()).sort((a, b) => String(b.startTime).localeCompare(String(a.startTime)))
 }
 
 export async function estadoBambu(forzar = false): Promise<EstadoBambu> {
@@ -129,12 +133,12 @@ export async function estadoBambu(forzar = false): Promise<EstadoBambu> {
   // Copia guardada: 2 minutos normalmente, 30 segundos si se toca "Actualizar".
   if (tok.cache && edad < (forzar ? 30e3 : 2 * 60e3)) return tok.cache
   try {
-    const [bind, tasks] = await Promise.all([
+    const [bind, historial] = await Promise.all([
       bambuGet('/v1/iot-service/api/user/bind', tok.access_token),
-      bambuGet('/v1/user-service/my/tasks?limit=500', tok.access_token),
+      traerHistorial(tok.access_token, tok.historial || null),
     ])
-    const est = armar(bind, tasks)
-    await adminDb().from('bambu_tokens').update({ cache: est, cache_at: est.actualizado }).eq('id', 1)
+    const est = armar(bind, { hits: historial })
+    await adminDb().from('bambu_tokens').update({ cache: est, cache_at: est.actualizado, historial }).eq('id', 1)
     return est
   } catch (e: any) {
     if (tok.cache) return { ...tok.cache, error: e.message } as any
