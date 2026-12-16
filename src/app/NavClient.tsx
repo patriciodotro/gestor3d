@@ -37,17 +37,18 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
   },
 ]
 
-function Logo({ texto, fondo, color }: { texto: string; fondo: string; color: string }) {
+function Logo({ src, nombre }: { src: string; nombre: string }) {
   return (
     <div
+      title={nombre}
       style={{
-        width: 40, height: 40, borderRadius: '50%', background: fondo, color,
-        border: '2px solid #FFFFFF', boxShadow: '0 0 0 1px var(--color-border)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 10, fontWeight: 700, overflow: 'hidden', flexShrink: 0,
+        width: 52, height: 52, borderRadius: '50%', background: '#FFFFFF',
+        border: '1px solid var(--color-border)', boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0,
       }}
     >
-      {texto}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={nombre} style={{ width: '78%', height: '78%', objectFit: 'contain' }} />
     </div>
   )
 }
@@ -65,14 +66,13 @@ export default function NavClient() {
         position: 'sticky', top: 0, height: '100vh', overflowY: 'auto',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 6px' }}>
-        <div style={{ display: 'flex' }}>
-          <Logo texto="Wuly" fondo="#F2B705" color="#1C1B19" />
-          <div style={{ marginLeft: -10 }}><Logo texto="Lenga" fondo="#2F4A3A" color="#FFFFFF" /></div>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-          <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: '-0.01em' }}>Gestor 3D</span>
-          <span style={{ fontSize: 12, color: 'var(--color-muted)' }}>Wuly · Lenga</span>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '6px 6px 18px', borderBottom: '1px solid var(--color-border)' }}>
+        <span style={{ fontFamily: "'Fredoka', 'Inter', sans-serif", fontWeight: 600, fontSize: 24, letterSpacing: '0.01em', lineHeight: 1 }}>
+          Gestor <span style={{ color: '#1C1B19', background: 'var(--color-accent)', borderRadius: 8, padding: '1px 7px' }}>3D</span>
+        </span>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+          <Logo src="/logos/wuly.svg" nombre="Wuly" />
+          <Logo src="/logos/lenga.svg" nombre="Lenga" />
         </div>
       </div>
 

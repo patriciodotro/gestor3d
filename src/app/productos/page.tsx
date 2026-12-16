@@ -81,16 +81,32 @@ function nuevaParte(configGlobal: CalcConfig, base?: Partial<ParteImpresion>): P
 
 const SIN_CATEGORIA = 'Sin categoría'
 
+// Color suave por categoria (fondo, texto y acento), elegido en forma estable segun el nombre.
+const PALETA = [
+  { bg: '#FFF4CC', fg: '#8A6500', acento: '#F2B705' },
+  { bg: '#E3F1E7', fg: '#1F6B3A', acento: '#2E9E5B' },
+  { bg: '#E6EEFB', fg: '#1E3A8A', acento: '#3B6FD8' },
+  { bg: '#FDEBE1', fg: '#9A3412', acento: '#EA7A12' },
+  { bg: '#EFE8FB', fg: '#5B21B6', acento: '#8B5CF6' },
+  { bg: '#FCE7F1', fg: '#9D174D', acento: '#E0559A' },
+  { bg: '#E0F3F2', fg: '#0F5F5A', acento: '#14A39A' },
+]
+const colorCategoria = (nombre: string) => {
+  let h = 0
+  for (const ch of nombre || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return PALETA[h % PALETA.length]
+}
+
 // ── Estilos compartidos ─────────────────────────────────
 const S = {
-  card: { background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 14, overflow: 'hidden' } as React.CSSProperties,
+  card: { background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 16, overflow: 'hidden' } as React.CSSProperties,
   sectionCard: { background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', borderRadius: 12, padding: 16, marginBottom: 16 } as React.CSSProperties,
-  input: { width: '100%', padding: '7px 10px', fontSize: 14, border: '1px solid var(--color-border)', borderRadius: 8, background: 'var(--color-input-bg)', color: 'var(--color-text)', fontFamily: 'inherit' } as React.CSSProperties,
+  input: { width: '100%', height: 40, padding: '0 12px', fontSize: 14, border: '1px solid var(--color-border)', borderRadius: 10, background: 'var(--color-input-bg)', color: 'var(--color-text)', fontFamily: 'inherit' } as React.CSSProperties,
   label: { fontSize: 11, color: 'var(--color-muted)', display: 'block', marginBottom: 4, fontWeight: 500 } as React.CSSProperties,
   sectionTitle: { fontSize: 11, fontWeight: 600, color: 'var(--color-muted)', textTransform: 'uppercase' as const, letterSpacing: '0.06em', marginBottom: 10 } as React.CSSProperties,
   btn: (v: 'default' | 'primary' | 'danger' = 'default') => ({
-    padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit',
-    border: v === 'primary' ? 'none' : v === 'danger' ? '1px solid var(--color-accent-red-bg)' : '1px solid var(--color-border)',
+    height: 40, padding: '0 16px', borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
+    border: v === 'primary' ? 'none' : v === 'danger' ? '1px solid var(--color-accent-red-bg)' : '1px solid var(--color-border-hover)',
     background: v === 'primary' ? 'var(--color-brand)' : v === 'danger' ? 'var(--color-accent-red-bg)' : 'transparent',
     color: v === 'primary' ? '#fff' : v === 'danger' ? 'var(--color-accent-red)' : 'var(--color-text)',
   } as React.CSSProperties),
@@ -383,6 +399,7 @@ function ComponentesSection({ componentes, onChange, catalogo, categoriaActual, 
 // ── Estado del formulario (ver/editar/nuevo) ────────────
 type FormState = {
   nombre: string
+  marca: string
   categoria: string
   notas: string
   stock: number
@@ -397,7 +414,7 @@ function formFromProducto(p: Producto | null): FormState {
   const config = loadCalcConfig()
   if (!p) {
     return {
-      nombre: '', categoria: '', notas: '', stock: 0, precio: 0, precioML: 0,
+      nombre: '', marca: 'Wuly', categoria: '', notas: '', stock: 0, precio: 0, precioML: 0,
       partes: [nuevaParte(config)],
       componentes: [], foto_url: null,
     }
@@ -418,7 +435,7 @@ function formFromProducto(p: Producto | null): FormState {
         desperdicioPct: p.desperdicio_pct != null ? p.desperdicio_pct : config.desperdicio_pct,
       })]
   return {
-    nombre: p.nombre, categoria: p.categoria || '', notas: p.notas || '',
+    nombre: p.nombre, marca: p.marca || '', categoria: p.categoria || '', notas: p.notas || '',
     stock: p.stock || 0, precio: p.precio || 0, precioML: p.precio_mercadolibre || 0,
     partes,
     componentes,
@@ -603,6 +620,7 @@ function ProductoModal({ producto, categorias, catalogo, onClose, onSaved, onDel
 
       const payload = {
         nombre: form.nombre.trim(),
+        marca: form.marca || null,
         categoria: form.categoria.trim() || null,
         precio: form.precio,
         precio_mercadolibre: form.precioML,
@@ -687,7 +705,7 @@ function ProductoModal({ producto, categorias, catalogo, onClose, onSaved, onDel
                   <div style={{ width: '100%', aspectRatio: '1', borderRadius: 12, overflow: 'hidden', background: 'var(--color-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
                     {form.foto_url ? (
                       <img src={form.foto_url} alt={form.nombre} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : <span style={{ fontSize: 40, opacity: 0.3 }}>🧊</span>}
+                    ) : <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9C5BB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" /></svg>}
                   </div>
                   {form.categoria && (
                     <span style={{ fontSize: 10, padding: '3px 9px', borderRadius: 5, background: 'var(--color-surface-2)', color: 'var(--color-muted)', textTransform: 'uppercase' as const, letterSpacing: '0.04em' }}>
@@ -695,6 +713,13 @@ function ProductoModal({ producto, categorias, catalogo, onClose, onSaved, onDel
                     </span>
                   )}
                   <div style={{ marginTop: 10, fontSize: 13, color: 'var(--color-muted)' }}>Stock: <strong style={{ color: 'var(--color-text)' }}>{form.stock}</strong></div>
+                  {form.marca && (
+                    <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--color-muted)' }}>
+                      Marca:
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={form.marca === 'Lenga' ? '/logos/lenga.svg' : '/logos/wuly.svg'} alt={form.marca} style={{ height: 22 }} />
+                    </div>
+                  )}
                   {form.notas && <p style={{ fontSize: 13, color: 'var(--color-muted)', marginTop: 10, lineHeight: 1.5 }}>{form.notas}</p>}
                 </>
               ) : (
@@ -702,7 +727,7 @@ function ProductoModal({ producto, categorias, catalogo, onClose, onSaved, onDel
                   <div style={{ width: '100%', aspectRatio: '1', borderRadius: 12, overflow: 'hidden', background: 'var(--color-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}>
                     {(fotoPreview || form.foto_url) ? (
                       <img src={fotoPreview || form.foto_url || ''} alt="foto" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : <span style={{ fontSize: 40, opacity: 0.3 }}>🧊</span>}
+                    ) : <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9C5BB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" /></svg>}
                   </div>
                   <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
                     {(['subir', 'url'] as const).map(m => (
@@ -732,6 +757,21 @@ function ProductoModal({ producto, categorias, catalogo, onClose, onSaved, onDel
                     <div>
                       <label style={S.label}>Nombre del producto *</label>
                       <input style={S.input} value={form.nombre} onChange={e => set('nombre', e.target.value)} placeholder="Ej: Lámpara hexagonal grande" />
+                    </div>
+                    <div>
+                      <label style={S.label}>Marca</label>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        {['Wuly', 'Lenga'].map(m => (
+                          <button key={m} type="button" onClick={() => set('marca', form.marca === m ? '' : m)} style={{
+                            flex: 1, height: 44, borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            border: form.marca === m ? '2px solid var(--color-text)' : '1px solid var(--color-border)',
+                            background: form.marca === m ? 'var(--color-brand-light)' : 'var(--color-surface)',
+                          }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={m === 'Wuly' ? '/logos/wuly.svg' : '/logos/lenga.svg'} alt={m} style={{ height: 24 }} />
+                          </button>
+                        ))}
+                      </div>
                     </div>
                     <div>
                       <label style={S.label}>Categoría</label>
@@ -859,7 +899,7 @@ function ProductoModal({ producto, categorias, catalogo, onClose, onSaved, onDel
                     ) : (
                       <>
                         <button style={S.btn('danger')} onClick={() => setDeleteConfirm(true)}>Eliminar</button>
-                        <button style={S.btn('primary')} onClick={() => setEditing(true)}>✎ Editar</button>
+                        <button style={S.btn('primary')} onClick={() => setEditing(true)}>Editar</button>
                       </>
                     )}
                   </div>
@@ -1098,6 +1138,7 @@ function ComponentesCatalogoModal({ catalogo, categorias, onClose, onChanged }: 
 
 // ── Página principal ─────────────────────────────────────
 export default function ProductosPage() {
+  const [marcaFiltro, setMarcaFiltro] = useState<'todas' | 'Wuly' | 'Lenga'>('todas')
   const [productos, setProductos] = useState<Producto[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [catalogo, setCatalogo] = useState<ComponenteCatalogo[]>([])
@@ -1149,7 +1190,8 @@ export default function ProductosPage() {
     const matchSearch = !search || p.nombre.toLowerCase().includes(search.toLowerCase())
     const cat = p.categoria?.trim() || SIN_CATEGORIA
     const matchCat = catFiltro === 'todos' || cat === catFiltro
-    return matchSearch && matchCat
+    const matchMarca = marcaFiltro === 'todas' || p.marca === marcaFiltro
+    return matchSearch && matchCat && matchMarca
   })
 
   const grupos = useMemo(() => {
@@ -1162,46 +1204,64 @@ export default function ProductosPage() {
 
   function Card({ p }: { p: Producto }) {
     const costoTotal = p.costo_total ?? 0
+    const precioML = p.precio_mercadolibre || 0
+    const precio = p.precio_venta_sugerido || p.precio || 0
+    const minutos = (p.tiempo_horas || 0) * 60 + (p.minutos_impresion || 0)
+    const stock = p.stock ?? 0
+    const col = colorCategoria(p.categoria?.trim() || SIN_CATEGORIA)
+    const ganancia = precioML && costoTotal ? precioML - costoTotal : 0
+    const margen = precioML ? Math.round((ganancia / precioML) * 100) : 0
     return (
-      <div className="pg-card" style={S.card} onClick={() => setModal({ producto: p })}>
-        <div style={{ cursor: 'pointer', aspectRatio: '1', width: '100%', background: 'var(--color-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <div className="pg-card" style={{ ...S.card, borderTop: `4px solid ${col.acento}` }} onClick={() => setModal({ producto: p })}>
+        <div style={{ position: 'relative', aspectRatio: '4 / 3', width: '100%', background: `linear-gradient(160deg, ${col.bg}, #FFFFFF)`, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {p.foto_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={p.foto_url} alt={p.nombre} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
-            <span style={{ fontSize: 36, opacity: 0.3 }}>🧊</span>
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke={col.acento} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" /></svg>
           )}
+          {p.marca && (
+            <span style={{ position: 'absolute', top: 10, left: 10, width: 36, height: 36, borderRadius: '50%', background: '#fff', border: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.marca === 'Lenga' ? '/logos/lenga.svg' : '/logos/wuly.svg'} alt={p.marca} style={{ width: '78%' }} />
+            </span>
+          )}
+          <span style={{ position: 'absolute', top: 10, right: 10, fontSize: 12, fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: stock > 0 ? 'var(--color-accent-green-bg)' : 'var(--color-accent-red-bg)', color: stock > 0 ? 'var(--color-accent-green)' : 'var(--color-accent-red)' }}>
+            {stock > 0 ? `${stock} en stock` : 'Sin stock'}
+          </span>
         </div>
-        <div style={{ padding: '12px 14px' }}>
-          <h3 style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)', margin: 0 }}>{p.nombre}</h3>
-          {p.categoria && (
-            <span style={{ fontSize: 10, color: 'var(--color-muted)', textTransform: 'uppercase' as const, letterSpacing: '0.04em' }}>{p.categoria}</span>
-          )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 8 }}>
-            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-brand)' }}>{$$(p.precio_venta_sugerido || p.precio || 0)}</span>
-            <span style={{ fontSize: 11, color: 'var(--color-muted)' }}>{p.gramos}g</span>
+        <div style={{ padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div>
+            <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0, lineHeight: 1.3 }}>{p.nombre}</h3>
+            <span style={{ display: 'inline-block', marginTop: 4, fontSize: 12, fontWeight: 600, padding: '2px 9px', borderRadius: 999, background: col.bg, color: col.fg }}>{p.categoria || SIN_CATEGORIA}</span>
           </div>
-          <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' as const }}>
-            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 5, background: 'var(--color-surface-2)', color: 'var(--color-muted)' }}>
-              ⏱ {p.tiempo_horas || 0}h {p.minutos_impresion || 0}m
-            </span>
-            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 5, background: 'var(--color-surface-2)', color: 'var(--color-muted)' }}>
-              📦 {p.stock ?? 0}
-            </span>
-            {!!p.partes && p.partes.length > 1 && (
-              <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 5, background: 'var(--color-surface-2)', color: 'var(--color-muted)' }}>
-                🧩 {p.partes.length} partes
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <div style={{ background: '#FFF8DC', borderRadius: 10, padding: '6px 10px' }}>
+              <div style={{ fontSize: 11, color: '#8A6500' }}>Mercado Libre</div>
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{precioML ? $$(precioML) : '-'}</div>
+            </div>
+            <div style={{ background: 'var(--color-surface-2)', borderRadius: 10, padding: '6px 10px' }}>
+              <div style={{ fontSize: 11, color: 'var(--color-muted)' }}>Costo</div>
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{costoTotal ? $$(costoTotal) : '-'}</div>
+            </div>
+          </div>
+          {ganancia > 0 && (
+            <div title="Precio de Mercado Libre menos el costo, antes de comisión y envío" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 11, color: 'var(--color-muted)' }}>Margen bruto</span>
+              <div style={{ flex: 1, height: 6, borderRadius: 999, background: 'var(--color-surface-hover)', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${Math.max(0, Math.min(100, margen))}%`, background: margen >= 40 ? '#16A34A' : margen >= 20 ? '#E8B400' : '#DC2626' }} />
+              </div>
+              <span style={{ fontSize: 12, fontWeight: 700, color: margen >= 40 ? 'var(--color-accent-green)' : margen >= 20 ? 'var(--color-accent-yellow)' : 'var(--color-accent-red)' }}>
+                {$$(ganancia)} · {margen}%
               </span>
-            )}
-            {costoTotal > 0 && (
-              <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 5, background: 'var(--color-surface-2)', color: 'var(--color-muted)' }}>
-                Costo {$$(costoTotal)}
-              </span>
-            )}
-            {!!p.precio_mercadolibre && (
-              <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 5, background: 'var(--color-accent-yellow-bg)', color: 'var(--color-accent-yellow)' }}>
-                ML {$$(p.precio_mercadolibre)}
-              </span>
-            )}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 10, fontSize: 12, color: 'var(--color-muted)', flexWrap: 'wrap' as const }}>
+            <span>{Math.floor(minutos / 60)} h {minutos % 60} min</span>
+            <span>·</span>
+            <span>{p.gramos || 0} g</span>
+            {!!p.partes && p.partes.length > 1 && <><span>·</span><span>{p.partes.length} partes</span></>}
+            {!precioML && precio > 0 && <><span>·</span><span>Precio {$$(precio)}</span></>}
           </div>
         </div>
       </div>
@@ -1209,49 +1269,65 @@ export default function ProductosPage() {
   }
 
   return (
-    <div>
+    <div style={{ maxWidth: 1180, margin: '0 auto' }}>
       <style>{`
         .pg-card { cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
         .pg-card:hover { transform: translateY(-2px); border-color: var(--color-border-hover); }
-        .pg-chip { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; border: none; white-space: nowrap; }
+        .pg-chip { padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; border: none; white-space: nowrap; }
       `}</style>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap' as const, gap: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 20, flexWrap: 'wrap' as const, gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--color-text)' }}>Productos</h1>
-          <p style={{ fontSize: 13, color: 'var(--color-muted)', marginTop: 2 }}>Fichas de producto: receta, componentes y costo real</p>
+          <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', margin: 0 }}>Productos</h1>
+          <p style={{ fontSize: 14, color: 'var(--color-muted)', margin: '4px 0 0' }}>La ficha de cada producto: receta de impresión, componentes, costo y precios.</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' as const }}>
-          <button style={S.btn()} onClick={() => setModalCategorias(true)}>🏷️ Categorías</button>
-          <button style={S.btn()} onClick={() => setModalCatalogo(true)}>🧩 Componentes</button>
-          <button style={S.btn('primary')} onClick={() => setModal({ producto: null })}>+ Nuevo producto</button>
+          <button style={S.btn()} onClick={() => setModalCategorias(true)}>Categorías</button>
+          <button style={S.btn()} onClick={() => setModalCatalogo(true)}>Componentes</button>
+          <button style={{ ...S.btn('primary'), height: 44, padding: '0 20px', fontSize: 14 }} onClick={() => setModal({ producto: null })}>+ Nuevo producto</button>
         </div>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap' as const, gap: 12 }}>
-        <input
-          style={{ ...S.input, maxWidth: 280 }}
-          placeholder="Buscar producto..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 20 }}>
+        {([
+          ['Productos', productos.length, 'Fichas cargadas', 'todas'],
+          ['Wuly', productos.filter(p => p.marca === 'Wuly').length, 'Llaveros, figuras, posavasos', 'Wuly'],
+          ['Lenga', productos.filter(p => p.marca === 'Lenga').length, 'Lámparas y deco', 'Lenga'],
+          ['Sin stock', productos.filter(p => !(p.stock && p.stock > 0)).length, 'Para producir', ''],
+        ] as [string, number, string, string][]).map(([t, v, d, m]) => (
+          <button key={t} onClick={() => m && setMarcaFiltro(m as 'todas' | 'Wuly' | 'Lenga')} style={{
+            textAlign: 'left' as const, background: t === 'Wuly' ? 'linear-gradient(135deg, #FFF4CC, #FFFFFF)' : t === 'Lenga' ? 'linear-gradient(135deg, #E4ECE6, #FFFFFF)' : t === 'Sin stock' ? 'linear-gradient(135deg, #FDECEC, #FFFFFF)' : 'var(--color-surface)', borderRadius: 16, padding: '12px 16px', cursor: m ? 'pointer' : 'default', fontFamily: 'inherit',
+            border: m && marcaFiltro === m && m !== 'todas' ? '1px solid var(--color-text)' : '1px solid var(--color-border)',
+          }}>
+            <div style={{ fontSize: 13, color: 'var(--color-muted)' }}>{t}</div>
+            <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: t === 'Sin stock' && v ? 'var(--color-accent-red)' : 'var(--color-text)' }}>{v}</div>
+            <div style={{ fontSize: 12, color: 'var(--color-muted)' }}>{d}</div>
+          </button>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap' as const, gap: 10 }}>
+        <input style={{ ...S.input, maxWidth: 260 }} placeholder="Buscar producto…" value={search} onChange={e => setSearch(e.target.value)} />
+        <div style={{ display: 'inline-flex', border: '1px solid var(--color-border)', borderRadius: 10, padding: 3, background: 'var(--color-surface)' }}>
+          {(['todas', 'Wuly', 'Lenga'] as const).map(m => (
+            <button key={m} onClick={() => setMarcaFiltro(m)} style={{ height: 32, padding: '0 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, background: marcaFiltro === m ? 'var(--color-brand)' : 'transparent', color: marcaFiltro === m ? '#fff' : 'var(--color-muted)' }}>
+              {m === 'todas' ? 'Todas las marcas' : m}
+            </button>
+          ))}
+        </div>
         {categoriasConProductos.length > 0 && (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' as const }}>
             <button className="pg-chip" onClick={() => setCatFiltro('todos')} style={{
-              background: catFiltro === 'todos' ? 'var(--color-brand)' : 'var(--color-surface-2)',
-              color: catFiltro === 'todos' ? '#fff' : 'var(--color-muted)',
-            }}>
-              Todos ({productos.length})
-            </button>
+              background: catFiltro === 'todos' ? 'var(--color-brand)' : 'var(--color-surface)', border: '1px solid ' + (catFiltro === 'todos' ? 'var(--color-brand)' : 'var(--color-border)'),
+              color: catFiltro === 'todos' ? '#fff' : 'var(--color-text)',
+            }}>Todas</button>
             {categoriasConProductos.map(c => {
               const n = productos.filter(p => (p.categoria?.trim() || SIN_CATEGORIA) === c).length
               return (
                 <button key={c} className="pg-chip" onClick={() => setCatFiltro(c)} style={{
-                  background: catFiltro === c ? 'var(--color-brand)' : 'var(--color-surface-2)',
-                  color: catFiltro === c ? '#fff' : 'var(--color-muted)',
-                }}>
-                  {c} ({n})
-                </button>
+                  background: catFiltro === c ? 'var(--color-brand)' : 'var(--color-surface)', border: '1px solid ' + (catFiltro === c ? 'var(--color-brand)' : 'var(--color-border)'),
+                  color: catFiltro === c ? '#fff' : 'var(--color-text)',
+                }}>{c} <span style={{ opacity: 0.6 }}>{n}</span></button>
               )
             })}
           </div>
@@ -1273,11 +1349,12 @@ export default function ProductosPage() {
         grupos.map(g => (
           <div key={g.categoria} style={{ marginBottom: 28 }}>
             {catFiltro === 'todos' && (
-              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-muted)', textTransform: 'uppercase' as const, letterSpacing: '0.06em', marginBottom: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: colorCategoria(g.categoria).fg, textTransform: 'uppercase' as const, letterSpacing: '0.06em', marginBottom: 12 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 3, background: colorCategoria(g.categoria).acento }} />
                 {g.categoria} <span style={{ opacity: 0.6, fontWeight: 400 }}>({g.items.length})</span>
               </div>
             )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 16 }}>
               {g.items.map(p => <Card key={p.id} p={p} />)}
             </div>
           </div>

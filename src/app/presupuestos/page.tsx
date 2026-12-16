@@ -352,9 +352,9 @@ export default function PresupuestosPage() {
 
   // ── LISTA ────────────────────────────────────────────
   if (vista === 'lista') return (
-    <div>
+    <div style={{ maxWidth: 1180, margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--color-text)' }}>Presupuestos</h1>
+        <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', margin: 0, color: 'var(--color-text)' }}>Presupuestos</h1>
         <button style={S.btn('primary')} onClick={abrirNuevo}>+ Nuevo presupuesto</button>
       </div>
 
@@ -425,7 +425,7 @@ export default function PresupuestosPage() {
     <div style={{ maxWidth: 760 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
         <button style={S.btn()} onClick={() => setVista('lista')}>← Volver</button>
-        <h1 style={{ fontSize: 20, fontWeight: 600, color: 'var(--color-text)' }}>{editandoId ? 'Editar presupuesto' : 'Nuevo presupuesto'}</h1>
+        <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', margin: 0, color: 'var(--color-text)' }}>{editandoId ? 'Editar presupuesto' : 'Nuevo presupuesto'}</h1>
       </div>
 
       {/* Modo toggle */}
