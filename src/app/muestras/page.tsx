@@ -147,7 +147,7 @@ export default function Muestras() {
 
   return (
     <Pagina titulo="Muestras de filamento" subtitulo="Qué muestras te faltan imprimir y el generador para bajar cada una lista para Bambu Studio. Cuando cargás un filamento nuevo en Filamentos, aparece solo en la lista de pendientes."
-      acciones={<button style={btn()} onClick={bajarTodas} disabled={!faltan.length || !!ocupado}>{ocupado === 'todas' ? 'Armando…' : `Bajar las ${faltan.length} que faltan (.zip)`}</button>}>
+      acciones={<button style={btn()} onClick={bajarTodas} disabled={!faltan.length || !!ocupado}>{ocupado === 'todas' ? 'Armando…' : `Descargar los ${faltan.length} archivos juntos (.zip)`}</button>}>
       {error && <div style={{ ...card, padding: '12px 16px', background: 'var(--color-accent-red-bg)', color: 'var(--color-accent-red)' }}>{error}</div>}
       <Kpis>
         <Kpi titulo="Faltan imprimir" valor={faltan.length} fondo="linear-gradient(135deg,#FFF4CC,#fff)" />
@@ -158,13 +158,21 @@ export default function Muestras() {
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.25fr) minmax(320px, 1fr)', gap: 20, alignItems: 'start' }}>
         <Seccion titulo="Generador">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <Vista capas={capas} />
+            <div>
+              <span style={label}>Elegí un filamento que falta y se completan los datos (después los podés corregir)</span>
+              <select style={{ ...input, fontWeight: 600 }} value={faltan.some(i => i.clave === claveDe(form)) ? claveDe(form) : ''}
+                onChange={e => { const it = faltan.find(i => i.clave === e.target.value); if (it) setForm({ marca: it.marca, material: it.material, acabado: it.acabado, color: it.color }) }}>
+                <option value="">{faltan.length ? `Filamentos sin muestra (${faltan.length})…` : 'No falta ninguna muestra'}</option>
+                {faltan.map(it => <option key={it.clave} value={it.clave}>{it.ver.color} · {`${it.ver.material} ${it.ver.tipo || ''}`.trim()} · {it.ver.marca}</option>)}
+              </select>
+            </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <div><span style={label}>Marca (arriba a la derecha)</span><input style={input} value={form.marca} onChange={e => cambiar('marca', e.target.value)} /></div>
               <div><span style={label}>Material (en la caja)</span><input style={input} value={form.material} onChange={e => cambiar('material', e.target.value)} /></div>
               <div><span style={label}>Acabado (izquierda)</span><input style={input} value={form.acabado} onChange={e => cambiar('acabado', e.target.value)} placeholder="MATTE, SILK…" /></div>
               <div><span style={label}>Color (derecha)</span><input style={input} value={form.color} onChange={e => cambiar('color', e.target.value)} /></div>
             </div>
+            <Vista capas={capas} />
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <button style={btn('primary')} onClick={() => bajar(form)} disabled={!!ocupado}>{ocupado === 'uno' ? 'Armando…' : 'Descargar 3MF'}</button>
               {actual?.muestra?.hecha
