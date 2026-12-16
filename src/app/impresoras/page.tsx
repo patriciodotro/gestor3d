@@ -16,6 +16,7 @@ type Impresora = {
   proximo_mantenimiento_horas: number
   notas: string | null
   created_at: string
+  bambu_dev_id?: string | null
 }
 
 // Catálogo de modelos: foto y orden de las secciones.
@@ -58,6 +59,7 @@ export default function ImpresorasPage() {
   const [form, setForm] = useState(emptyForm())
   const [guardando, setGuardando] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState(false)
+  const [conBambu, setConBambu] = useState(false)
 
   useEffect(() => { cargar() }, [])
 
@@ -96,7 +98,8 @@ export default function ImpresorasPage() {
 
   // Agrupadas por modelo, en el orden del catálogo (y cualquier modelo
   // que no esté en MODELOS aparece al final, por las dudas).
-  const modelosPresentes = [
+  const todas = impresoras
+  const modelosTodos = [
     ...MODELOS.map(m => m.value).filter(v => impresoras.some(i => i.modelo === v)),
     ...Array.from(new Set(impresoras.map(i => i.modelo).filter(v => !MODELOS.some(m => m.value === v)))),
   ]
@@ -112,10 +115,15 @@ export default function ImpresorasPage() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginBottom: 28 }}>
-        <BambuPanel onCambio={cargar} />
+        <BambuPanel onCambio={cargar} onConectado={setConBambu} />
       </div>
-      <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 12px' }}>Mantenimiento</h2>
-
+      {(() => {
+      // Con Bambu conectado, las impresoras vinculadas ya se muestran arriba (con su mantenimiento); aca quedan las demas.
+      const impresoras = conBambu ? todas.filter(i => !i.bambu_dev_id) : todas
+      const modelosPresentes = conBambu ? modelosTodos.filter(m => impresoras.some(i => i.modelo === m)) : modelosTodos
+      if (conBambu && impresoras.length === 0) return null
+      return (<>
+      <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 12px' }}>{conBambu ? 'Otras impresoras' : 'Mantenimiento'}</h2>
       {loading ? (
         <p style={{ color: 'var(--color-muted)' }}>Cargando...</p>
       ) : impresoras.length === 0 ? (
@@ -172,6 +180,8 @@ export default function ImpresorasPage() {
           </div>
         ))
       )}
+      </>)
+      })()}
 
       {/* Modal alta / edición */}
       {modal && (

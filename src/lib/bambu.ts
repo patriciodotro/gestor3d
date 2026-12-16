@@ -51,6 +51,7 @@ export type EstadoBambu = {
     actual: { titulo: string; inicio: string; finEstimado: string | null; progreso: number | null; portada?: string } | null
     horasTotales: number; horas30: number; impresiones: number; fallidas: number; gramos30: number
   }[]
+  historial?: { id: string; dev: string; titulo: string; inicio: string; segs: number; gramos: number; ok: boolean; colores: { color: string; tipo: string; gramos: number }[] }[]
   ultimas?: { titulo: string; impresora: string; inicio: string; minutos: number; gramos: number; ok: boolean; colores: { color: string; tipo: string; gramos: number }[] }[]
   filamento30?: { color: string; tipo: string; gramos: number }[]
 }
@@ -63,8 +64,11 @@ function armar(bind: any, tasks: any): EstadoBambu {
   const impresoras = devices.map(d => {
     const mias = hits.filter(t => t.deviceId === d.dev_id)
     // status de tarea: 2 terminada, 3 fallida, 4 imprimiendo. Estado del equipo: RUNNING/ACTIVE/PREPARE/PAUSE = ocupada.
-    const ocupada = ['RUNNING', 'ACTIVE', 'PREPARE', 'PAUSE', 'SLICING'].includes(String(d.print_status).toUpperCase())
-    const enCurso = ocupada ? mias.find(t => t.status === 4) : undefined
+    // "ACTIVE" en la X1 solo significa encendida: cuenta como ocupada solo si ademas hay una tarea en curso.
+    const st = String(d.print_status).toUpperCase()
+    const tareaEnCurso = mias.find(t => t.status === 4)
+    const enCurso = tareaEnCurso && ['RUNNING', 'PREPARE', 'PAUSE', 'SLICING'].includes(st) ? tareaEnCurso : undefined
+    const ocupada = !!enCurso || st === 'RUNNING' || st === 'PREPARE'
     let actual = null
     if (enCurso) {
       const ini = new Date(enCurso.startTime).getTime()
@@ -102,6 +106,12 @@ function armar(bind: any, tasks: any): EstadoBambu {
     ultimas: hits.filter(t => t.status === 2 || t.status === 3).slice(0, 15).map(t => ({
       titulo: t.title || 'Impresión', impresora: nombreDe.get(t.deviceId) || t.deviceName || '', inicio: t.startTime,
       minutos: Math.round((t.costTime || 0) / 60), gramos: Math.round(t.weight || 0), ok: t.status !== 3,
+      colores: (t.amsDetailMapping || []).map((a: any) => ({ color: (a.sourceColor || a.targetColor || '').slice(0, 6), tipo: a.filamentType || '', gramos: Math.round(a.weight || 0) })),
+    })),
+    historial: hits.filter(t => (t.status === 2 || t.status === 3) && t.startTime).map(t => ({
+      id: String(t.id), dev: t.deviceId, titulo: t.title || 'Impresión', inicio: t.startTime,
+      segs: Math.round(t.endTime ? Math.max(0, (new Date(t.endTime).getTime() - new Date(t.startTime).getTime()) / 1000) : t.costTime || 0),
+      gramos: Math.round(t.weight || 0), ok: t.status !== 3,
       colores: (t.amsDetailMapping || []).map((a: any) => ({ color: (a.sourceColor || a.targetColor || '').slice(0, 6), tipo: a.filamentType || '', gramos: Math.round(a.weight || 0) })),
     })),
     filamento30: Array.from(fil.values()).map(f => ({ ...f, gramos: Math.round(f.gramos) })).sort((a, b) => b.gramos - a.gramos),
