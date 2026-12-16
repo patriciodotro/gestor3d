@@ -135,9 +135,9 @@ function GananciaMini({ precio, costo, dark = false }: { precio: number; costo: 
   const pct = precio > 0 ? (g / precio) * 100 : 0
   return (
     <div style={{ textAlign: 'right' as const }}>
-      <div style={{ fontSize: 10, color: dark ? '#666' : 'var(--color-muted)' }}>Ganancia</div>
-      <div style={{ fontSize: 13, fontWeight: 600, color: g >= 0 ? '#4ade80' : (dark ? '#f87171' : 'var(--color-accent-red)') }}>
-        {$$(g)} {precio > 0 && <span style={{ color: dark ? '#666' : 'var(--color-muted)', fontWeight: 400 }}>({pct.toFixed(0)}%)</span>}
+      <div style={{ fontSize: 10, color: dark ? '#6B6860' : 'var(--color-muted)' }}>Ganancia</div>
+      <div style={{ fontSize: 13, fontWeight: 600, color: g >= 0 ? '#15803d' : (dark ? '#b91c1c' : 'var(--color-accent-red)') }}>
+        {$$(g)} {precio > 0 && <span style={{ color: dark ? '#6B6860' : 'var(--color-muted)', fontWeight: 400 }}>({pct.toFixed(0)}%)</span>}
       </div>
     </div>
   )
@@ -463,14 +463,14 @@ function PartesImpresionSection({ partes, onChange, configGlobal }: {
               <button onClick={() => update(parte.id, { filamentoTipo: 'variable' })} style={{
                 flex: 1, padding: '7px 0', borderRadius: 6, fontSize: 12, fontWeight: 500, border: '1px solid var(--color-border)', cursor: 'pointer', fontFamily: 'inherit',
                 background: parte.filamentoTipo === 'variable' ? 'var(--color-accent-purple)' : 'transparent',
-                color: parte.filamentoTipo === 'variable' ? '#1a1a18' : 'var(--color-text)',
+                color: parte.filamentoTipo === 'variable' ? 'var(--color-surface)' : 'var(--color-text)',
               }}>
                 A elección del cliente
               </button>
               <button onClick={() => update(parte.id, { filamentoTipo: 'fijo' })} style={{
                 flex: 1, padding: '7px 0', borderRadius: 6, fontSize: 12, fontWeight: 500, border: '1px solid var(--color-border)', cursor: 'pointer', fontFamily: 'inherit',
                 background: parte.filamentoTipo === 'fijo' ? 'var(--color-accent-blue)' : 'transparent',
-                color: parte.filamentoTipo === 'fijo' ? '#1a1a18' : 'var(--color-text)',
+                color: parte.filamentoTipo === 'fijo' ? 'var(--color-surface)' : 'var(--color-text)',
               }}>
                 Color fijo
               </button>
@@ -887,14 +887,14 @@ function ProductoModal({ producto, categorias, catalogo, onClose, onSaved, onDel
                     />
                   </div>
 
-                  <div style={{ padding: '16px 18px', background: '#111110', borderRadius: 12, marginBottom: 0 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#888', padding: '2px 0' }}>
+                  <div style={{ padding: '16px 18px', background: 'var(--color-surface-2)', borderRadius: 12, marginBottom: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6B6860', padding: '2px 0' }}>
                       <span>Costo impresión</span><span>{$$(costoImpresionUnit)}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#888', padding: '2px 0' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6B6860', padding: '2px 0' }}>
                       <span>Costo componentes</span><span>{$$(costoComponentes)}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 700, color: '#fff', padding: '6px 0 0', marginTop: 4, borderTop: '1px solid #2a2a28' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 700, color: 'var(--color-text)', padding: '6px 0 0', marginTop: 4, borderTop: '1px solid var(--color-border)' }}>
                       <span>Costo total (bruto, sin ganancia)</span><span>{$$(costoTotal)}</span>
                     </div>
 

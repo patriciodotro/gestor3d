@@ -127,11 +127,11 @@ function CostBar({ label, value, pct, color }: { label: string; value: number; p
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
         <span style={{ fontSize: 12, color: 'var(--color-muted)' }}>{label}</span>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <span style={{ fontSize: 12, color: '#fff', fontWeight: 500 }}>{$$(value)}</span>
+          <span style={{ fontSize: 12, color: 'var(--color-text)', fontWeight: 500 }}>{$$(value)}</span>
           <span style={{ fontSize: 11, color: 'var(--color-muted-2)', minWidth: 32, textAlign: 'right' as const }}>{pct.toFixed(0)}%</span>
         </div>
       </div>
-      <div style={{ height: 4, background: '#2a2a28', borderRadius: 2, overflow: 'hidden' }}>
+      <div style={{ height: 4, background: 'var(--color-border)', borderRadius: 2, overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${Math.min(pct, 100)}%`, background: color, borderRadius: 2, transition: 'width 0.3s' }} />
       </div>
     </div>
@@ -146,13 +146,13 @@ function PriceCard({ label, mult, costoBase, accent, sublabel }: {
   const ganancia = precio - costoBase
   const pctGanancia = precio > 0 ? (ganancia / precio) * 100 : 0
   return (
-    <div style={{ background: '#2a2a28', borderRadius: 10, padding: '12px 14px', border: `1px solid ${accent}30` }}>
+    <div style={{ background: 'var(--color-border)', borderRadius: 10, padding: '12px 14px', border: `1px solid ${accent}30` }}>
       <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--color-muted-2)', textTransform: 'uppercase' as const, letterSpacing: '0.06em', marginBottom: 2 }}>{label}</div>
-      <div style={{ fontSize: 10, color: '#555', marginBottom: 8 }}>{sublabel}</div>
+      <div style={{ fontSize: 10, color: '#57534B', marginBottom: 8 }}>{sublabel}</div>
       <div style={{ fontSize: 20, fontWeight: 800, color: accent, marginBottom: 6 }}>{$$(precio)}</div>
-      <div style={{ fontSize: 11, color: '#888' }}>
-        Ganancia: <span style={{ color: '#4ade80', fontWeight: 600 }}>{$$(ganancia)}</span>
-        <span style={{ color: '#555', marginLeft: 4 }}>({pctGanancia.toFixed(0)}%)</span>
+      <div style={{ fontSize: 11, color: '#6B6860' }}>
+        Ganancia: <span style={{ color: '#15803d', fontWeight: 600 }}>{$$(ganancia)}</span>
+        <span style={{ color: '#57534B', marginLeft: 4 }}>({pctGanancia.toFixed(0)}%)</span>
       </div>
     </div>
   )
@@ -172,13 +172,13 @@ function PriceCardCustom({ costoBase, accent, modo, multiplicador, porcentaje }:
   const sublabel = modo === 'multiplicador' ? `Tu margen · ×${multiplicador}` : `Tu margen · ${porcentaje}%`
 
   return (
-    <div style={{ background: '#2a2a28', borderRadius: 10, padding: '12px 14px', border: `1px solid ${accent}30` }}>
+    <div style={{ background: 'var(--color-border)', borderRadius: 10, padding: '12px 14px', border: `1px solid ${accent}30` }}>
       <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--color-muted-2)', textTransform: 'uppercase' as const, letterSpacing: '0.06em', marginBottom: 2 }}>Con margen</div>
-      <div style={{ fontSize: 10, color: '#555', marginBottom: 8 }}>{sublabel}</div>
+      <div style={{ fontSize: 10, color: '#57534B', marginBottom: 8 }}>{sublabel}</div>
       <div style={{ fontSize: 20, fontWeight: 800, color: accent, marginBottom: 6 }}>{$$(precio)}</div>
-      <div style={{ fontSize: 11, color: '#888' }}>
-        Ganancia: <span style={{ color: '#4ade80', fontWeight: 600 }}>{$$(ganancia)}</span>
-        <span style={{ color: '#555', marginLeft: 4 }}>({pctGanancia.toFixed(0)}%)</span>
+      <div style={{ fontSize: 11, color: '#6B6860' }}>
+        Ganancia: <span style={{ color: '#15803d', fontWeight: 600 }}>{$$(ganancia)}</span>
+        <span style={{ color: '#57534B', marginLeft: 4 }}>({pctGanancia.toFixed(0)}%)</span>
       </div>
     </div>
   )
@@ -276,8 +276,8 @@ export default function CalculadoraPage() {
               {(['multiplicador', 'porcentaje'] as const).map(m => (
                 <button key={m} onClick={() => setC('margen_modo', m)} style={{
                   padding: '6px 18px', borderRadius: 6, fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-                  background: config.margen_modo === m ? '#fb923c' : 'transparent',
-                  color: config.margen_modo === m ? '#1a1a18' : 'var(--color-muted)',
+                  background: config.margen_modo === m ? '#c2410c' : 'transparent',
+                  color: config.margen_modo === m ? 'var(--color-surface)' : 'var(--color-muted)',
                 }}>
                   {m === 'multiplicador' ? 'Multiplicador (×)' : 'Porcentaje (%)'}
                 </button>
@@ -291,9 +291,9 @@ export default function CalculadoraPage() {
                   {[2, 2.5, 3, 3.5].map(v => (
                     <button key={v} onClick={() => setC('margen_multiplicador', v)} style={{
                       flex: 1, padding: '8px 0', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
-                      border: config.margen_multiplicador === v ? '1px solid #fb923c' : '1px solid var(--color-border)',
+                      border: config.margen_multiplicador === v ? '1px solid #c2410c' : '1px solid var(--color-border)',
                       background: config.margen_multiplicador === v ? '#fb923c20' : 'transparent',
-                      color: config.margen_multiplicador === v ? '#fb923c' : 'var(--color-text)',
+                      color: config.margen_multiplicador === v ? '#c2410c' : 'var(--color-text)',
                     }}>
                       ×{v}
                     </button>
@@ -406,29 +406,29 @@ export default function CalculadoraPage() {
 
       {/* ══ DERECHA — RESULTADOS ══ */}
       <div style={{ position: 'sticky', top: 24 }}>
-        <div style={{ background: '#1a1a18', borderRadius: 16, padding: 20, color: '#fff' }}>
+        <div style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 16, padding: 20, color: 'var(--color-text)' }}>
 
           {/* 1. COSTO TOTAL + resumen impresión */}
-          <div style={{ background: '#111110', borderRadius: 12, padding: '16px', marginBottom: 18 }}>
-            <div style={{ fontSize: 10, fontWeight: 600, color: '#555', textTransform: 'uppercase' as const, letterSpacing: '0.07em', marginBottom: 8 }}>
+          <div style={{ background: 'var(--color-surface-2)', borderRadius: 12, padding: '16px', marginBottom: 18 }}>
+            <div style={{ fontSize: 10, fontWeight: 600, color: '#57534B', textTransform: 'uppercase' as const, letterSpacing: '0.07em', marginBottom: 8 }}>
               {cantPiezas > 1 ? 'Costo de producción (total tirada)' : 'Costo de producción'}
             </div>
-            <div style={{ fontSize: 32, fontWeight: 900, color: '#fff', letterSpacing: '-1px', marginBottom: 4 }}>
+            <div style={{ fontSize: 32, fontWeight: 900, color: 'var(--color-text)', letterSpacing: '-1px', marginBottom: 4 }}>
               {$$(costoBase)}
             </div>
             {cantPiezas > 1 && (
-              <div style={{ fontSize: 13, color: '#fb923c', fontWeight: 600, marginBottom: 8 }}>
+              <div style={{ fontSize: 13, color: '#c2410c', fontWeight: 600, marginBottom: 8 }}>
                 {$$(costoPorPieza)} por pieza
               </div>
             )}
             <div style={{ display: 'flex', gap: 12, marginTop: cantPiezas > 1 ? 4 : 0 }}>
-              <div style={{ background: '#1a1a18', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: '#888' }}>
+              <div style={{ background: 'var(--color-surface)', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: '#6B6860' }}>
                 ⏱ {horas}h {minutos}m
               </div>
-              <div style={{ background: '#1a1a18', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: '#888' }}>
+              <div style={{ background: 'var(--color-surface)', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: '#6B6860' }}>
                 🧵 {gramosConDesperdicio.toFixed(0)}g
               </div>
-              <div style={{ background: '#1a1a18', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: '#888' }}>
+              <div style={{ background: 'var(--color-surface)', borderRadius: 8, padding: '6px 10px', fontSize: 11, color: '#6B6860' }}>
                 {cantPiezas} {cantPiezas === 1 ? 'pieza' : 'piezas'}
               </div>
             </div>
@@ -436,12 +436,12 @@ export default function CalculadoraPage() {
 
           {/* 2. DESGLOSE con barras */}
           <div style={{ marginBottom: 18 }}>
-            <div style={{ fontSize: 10, fontWeight: 600, color: '#555', textTransform: 'uppercase' as const, letterSpacing: '0.07em', marginBottom: 12 }}>
+            <div style={{ fontSize: 10, fontWeight: 600, color: '#57534B', textTransform: 'uppercase' as const, letterSpacing: '0.07em', marginBottom: 12 }}>
               Desglose de costos {cantPiezas > 1 ? '(total tirada)' : ''}
             </div>
-            <CostBar label="Filamento" value={costoFilamento} pct={pct(costoFilamento)} color="#f97316" />
+            <CostBar label="Filamento" value={costoFilamento} pct={pct(costoFilamento)} color="#c2410c" />
             <CostBar label="Electricidad" value={costoElectricidad} pct={pct(costoElectricidad)} color="#3b82f6" />
-            <CostBar label="Amortización" value={costoAmortizacion} pct={pct(costoAmortizacion)} color="#eab308" />
+            <CostBar label="Amortización" value={costoAmortizacion} pct={pct(costoAmortizacion)} color="#a16207" />
             {costoInsumos > 0 && (
               <CostBar label={`Insumos (${insumos.filter(i=>i.activo).length})`} value={costoInsumos} pct={pct(costoInsumos)} color="#a78bfa" />
             )}
@@ -450,23 +450,23 @@ export default function CalculadoraPage() {
 
           {/* 3. PRECIOS SUGERIDOS (por pieza) */}
           <div>
-            <div style={{ fontSize: 10, fontWeight: 600, color: '#555', textTransform: 'uppercase' as const, letterSpacing: '0.07em', marginBottom: 4 }}>
+            <div style={{ fontSize: 10, fontWeight: 600, color: '#57534B', textTransform: 'uppercase' as const, letterSpacing: '0.07em', marginBottom: 4 }}>
               Precios de venta sugeridos
             </div>
             {cantPiezas > 1 && (
-              <div style={{ fontSize: 11, color: '#666', marginBottom: 12 }}>Por pieza individual</div>
+              <div style={{ fontSize: 11, color: '#6B6860', marginBottom: 12 }}>Por pieza individual</div>
             )}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: cantPiezas > 1 ? 0 : 12 }}>
               <PriceCard label="Mínimo" sublabel="Solo para cubrir costos" mult={1.5} costoBase={costoPorPieza} accent="#9ca3af" />
-              <PriceCard label="Recomendado" sublabel="Margen saludable" mult={3} costoBase={costoPorPieza} accent="#4ade80" />
+              <PriceCard label="Recomendado" sublabel="Margen saludable" mult={3} costoBase={costoPorPieza} accent="#15803d" />
               <PriceCardCustom
                 costoBase={costoPorPieza}
-                accent="#fb923c"
+                accent="#c2410c"
                 modo={config.margen_modo}
                 multiplicador={config.margen_multiplicador}
                 porcentaje={config.margen_porcentaje}
               />
-              <PriceCard label="Premium" sublabel="Alta complejidad" mult={4} costoBase={costoPorPieza} accent="#60a5fa" />
+              <PriceCard label="Premium" sublabel="Alta complejidad" mult={4} costoBase={costoPorPieza} accent="#1d4ed8" />
             </div>
           </div>
 
@@ -751,14 +751,14 @@ function GuardarProductoModal({ onClose, datosCalculados: d }: { onClose: () => 
               <button onClick={() => setFilamentoTipo('variable')} style={{
                 flex: 1, padding: '7px 0', borderRadius: 6, fontSize: 12, fontWeight: 500, border: '1px solid var(--color-border)', cursor: 'pointer',
                 background: filamentoTipo === 'variable' ? 'var(--color-accent-purple)' : 'transparent',
-                color: filamentoTipo === 'variable' ? '#1a1a18' : 'var(--color-text)',
+                color: filamentoTipo === 'variable' ? 'var(--color-surface)' : 'var(--color-text)',
               }}>
                 A elección del cliente
               </button>
               <button onClick={() => setFilamentoTipo('fijo')} style={{
                 flex: 1, padding: '7px 0', borderRadius: 6, fontSize: 12, fontWeight: 500, border: '1px solid var(--color-border)', cursor: 'pointer',
                 background: filamentoTipo === 'fijo' ? 'var(--color-accent-blue)' : 'transparent',
-                color: filamentoTipo === 'fijo' ? '#1a1a18' : 'var(--color-text)',
+                color: filamentoTipo === 'fijo' ? 'var(--color-surface)' : 'var(--color-text)',
               }}>
                 Color fijo
               </button>

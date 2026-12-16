@@ -4,37 +4,40 @@
 
 :root {
   /* Fondo y superficies */
-  --color-bg: #0f0f0e;
-  --color-surface: #1a1a18;
-  --color-surface-2: #111110;
-  --color-surface-hover: #232320;
-  --color-border: #2a2a28;
-  --color-border-hover: #3a3a36;
+  --color-bg: #F6F5F1;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #FAFAF7;
+  --color-surface-hover: #F1EFEA;
+  --color-border: #ECEAE4;
+  --color-border-hover: #DAD6CD;
 
   /* Texto */
-  --color-text: #f5f5f0;
-  --color-muted: #9a9a92;
-  --color-muted-2: #6b6b65;
+  --color-text: #1C1B19;
+  --color-muted: #6B6860;
+  --color-muted-2: #8A867C;
 
-  /* Marca */
-  --color-brand: #16a34a;
-  --color-brand-light: #14291a;
-  --color-brand-hover: #15803d;
+  /* Marca: acciones principales en tinta, acento amarillo Wuly */
+  --color-brand: #1C1B19;
+  --color-brand-light: #FFF4CC;
+  --color-brand-hover: #000000;
+  --color-accent: #F2B705;
 
-  /* Acentos */
-  --color-accent-orange: #f97316;
-  --color-accent-orange-bg: #2a1d0f;
-  --color-accent-blue: #60a5fa;
-  --color-accent-blue-bg: #16223a;
-  --color-accent-yellow: #eab308;
-  --color-accent-yellow-bg: #2a2410;
-  --color-accent-purple: #a78bfa;
-  --color-accent-purple-bg: #221c3a;
-  --color-accent-red: #f87171;
-  --color-accent-red-bg: #2a1515;
+  /* Acentos (texto oscuro sobre fondo claro) */
+  --color-accent-orange: #9A3412;
+  --color-accent-orange-bg: #FDEDE3;
+  --color-accent-blue: #1E3A8A;
+  --color-accent-blue-bg: #E8EEFB;
+  --color-accent-yellow: #92400E;
+  --color-accent-yellow-bg: #FEF3C7;
+  --color-accent-purple: #5B21B6;
+  --color-accent-purple-bg: #EEE8FB;
+  --color-accent-red: #991B1B;
+  --color-accent-red-bg: #FDECEC;
+  --color-accent-green: #166534;
+  --color-accent-green-bg: #E6F4EA;
 
   /* Inputs */
-  --color-input-bg: #1f1f1c;
+  --color-input-bg: #FFFFFF;
 }
 
 * { box-sizing: border-box; }
@@ -42,7 +45,7 @@
 body {
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -55,12 +58,12 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--color-brand) !important;
 }
 
-/* Autofill / date / number inputs en fondo oscuro */
+/* Inputs de fecha y numero en fondo claro */
 input[type="date"], input[type="number"] {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #3a3a36; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #4a4a46; }
+::-webkit-scrollbar-thumb { background: #D5D2CA; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #BDB9AF; }
