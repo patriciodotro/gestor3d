@@ -12,6 +12,7 @@ const ICON = {
   insumos: 'M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0',
   impresoras: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z',
   calculadora: 'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2',
+  impuestos: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',
 }
 
 type Item = { href: string; label: string; icon: string }
@@ -33,6 +34,12 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { href: '/insumos', label: 'Insumos y empaque', icon: ICON.insumos },
       { href: '/impresoras', label: 'Impresoras', icon: ICON.impresoras },
       { href: '/calculadora', label: 'Calculadora', icon: ICON.calculadora },
+    ],
+  },
+  {
+    titulo: 'Administración',
+    items: [
+      { href: '/impuestos', label: 'Impuestos (Convenio)', icon: ICON.impuestos },
     ],
   },
 ]

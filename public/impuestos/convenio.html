@@ -1,0 +1,606 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>document.documentElement.setAttribute("data-theme","light")</script>
+<title>Mi Convenio Multilateral</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: planilla de liquidación — franja de estado arriba, pestañas, hojas tipo formulario con columnas numéricas alineadas */
+:root{
+  --bg:#f3f5f6; --paper:#ffffff; --ink:#15232b; --muted:#5b6b74; --line:#d6dde1; --soft:#e8edf0;
+  --accent:#0c6b74; --accent-ink:#ffffff; --accent-soft:#dcefef;
+  --ok:#1f7a45; --ok-soft:#e1f3e8; --warn:#9a6200; --warn-soft:#fbf0d9; --bad:#b3261e; --bad-soft:#fbe4e2;
+  --f-display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f171b; --paper:#162127; --ink:#e3eaee; --muted:#93a4ad; --line:#2a3a42; --soft:#1d2a31;
+  --accent:#4fb8bf; --accent-ink:#06191b; --accent-soft:#163437;
+  --ok:#6fcf97; --ok-soft:#173326; --warn:#e8b45a; --warn-soft:#352812; --bad:#f28b82; --bad-soft:#3a1c1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f171b; --paper:#162127; --ink:#e3eaee; --muted:#93a4ad; --line:#2a3a42; --soft:#1d2a31;
+  --accent:#4fb8bf; --accent-ink:#06191b; --accent-soft:#163437;
+  --ok:#6fcf97; --ok-soft:#173326; --warn:#e8b45a; --warn-soft:#352812; --bad:#f28b82; --bad-soft:#3a1c1a; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 60px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:1.65rem;font-weight:800}
+h2{font-size:1.2rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+a{color:var(--accent)}
+
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.who{display:flex;flex-direction:column;gap:4px}
+.save{font-size:.8rem;color:var(--muted)}
+
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.strip>div{background:var(--paper);padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.strip .v{font-family:var(--f-display);font-size:1.25rem;font-weight:700}
+.strip .v.num{font-family:var(--f-mono);font-size:1.1rem}
+@media (max-width:720px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
+nav.tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 12px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+button.btn{font:inherit;font-weight:600;font-size:.9rem;border-radius:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 12px;cursor:pointer}
+button.btn:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{border-color:transparent;background:transparent;color:var(--accent);padding:6px 8px}
+button.danger{color:var(--bad)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+input.money{font-family:var(--f-mono);text-align:right;width:100%}
+input.pct{font-family:var(--f-mono);text-align:right;width:5.5em}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--soft);white-space:nowrap}
+td.r,th.r{text-align:right}
+tr.total td{font-weight:600;border-top:2px solid var(--line);background:var(--soft)}
+td .money{min-width:7.5em}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.info{background:var(--accent-soft);color:var(--accent)}
+
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.9rem}
+.note.warn{border-color:var(--warn);background:var(--warn-soft)}
+.note.bad{border-color:var(--bad);background:var(--bad-soft)}
+
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.month{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.month:hover{border-color:var(--accent)}
+.month.sel{outline:2px solid var(--accent)}
+.month b{font-family:var(--f-display)}
+
+ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:10px;max-width:70ch}
+ol.steps li::marker{font-family:var(--f-mono);color:var(--accent)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--soft)}
+.check input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.check:last-child{border-bottom:0}
+.prose{max-width:70ch;display:flex;flex-direction:column;gap:10px}
+ol.plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:paso}
+ol.plan>li{counter-increment:paso;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 12px;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+ol.plan>li::before{content:counter(paso);font-family:var(--f-display);font-weight:800;font-size:1.05rem;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+ol.plan>li.now{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+ol.plan .body{display:flex;flex-direction:column;gap:8px;min-width:0}
+ol.plan .lines{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px}
+ol.plan .res{font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+summary{cursor:pointer;font-weight:600}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom, 0px));background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:.9rem;z-index:20}
+@media (prefers-reduced-motion:no-preference){.month,button.btn{transition:border-color .15s}}
+</style>
+<style>
+/* Tema del Gestor 3D (claro, tinta y amarillo Wuly) */
+:root{
+  --bg:#F6F5F1; --paper:#FFFFFF; --ink:#1C1B19; --muted:#6B6860; --line:#ECEAE4; --soft:#F4F3EF;
+  --accent:#1C1B19; --accent-ink:#FFFFFF; --accent-soft:#FFF4CC;
+  --ok:#166534; --ok-soft:#E6F4EA; --warn:#92400E; --warn-soft:#FEF3C7; --bad:#991B1B; --bad-soft:#FDECEC;
+  --f-display:"Inter", system-ui, sans-serif; --f-body:"Inter", system-ui, sans-serif; color-scheme:light;
+}
+body{background:var(--bg)}
+.wrap{max-width:1180px;padding-top:4px}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.sheet,.strip,.month,details,ol.plan>li{border-radius:16px}
+nav.tabs button[aria-selected="true"]{border-bottom-color:#F2B705}
+ol.plan>li::before{background:#FFF4CC;color:#1C1B19}
+ol.plan>li.now{border-color:#F2B705;box-shadow:inset 3px 0 0 #F2B705}
+.note{border-left-color:#F2B705;background:#FFF8DC}
+.pill.info{background:#FFF4CC;color:#8A6500}
+button.btn,input,select{border-radius:10px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="who">
+      <span class="lbl">Ingresos Brutos · Convenio Multilateral · Sede Buenos Aires (902)</span>
+      <h1>Mi Convenio Multilateral</h1>
+      <p class="muted small">Monotributista que vende por Mercado Libre. Liquidación mensual CM03 y anual CM05 para cargar en SIFERE WEB.</p>
+    </div>
+    <span class="save" id="saveState">Cargando…</span>
+  </header>
+
+  <section class="strip" aria-label="Resumen">
+    <div><span class="lbl">Próximo vencimiento</span><span class="v" id="sNext">—</span><span class="small muted" id="sNextSub"></span></div>
+    <div><span class="lbl">Meses sin presentar</span><span class="v" id="sPend">—</span><span class="small muted" id="sPendSub"></span></div>
+    <div><span class="lbl">Saldo a favor acumulado</span><span class="v num" id="sFavor">—</span><span class="small muted">Retenciones que te sobran</span></div>
+    <div><span class="lbl">A pagar (meses abiertos)</span><span class="v num" id="sPagar">—</span><span class="small muted">Suma de saldos a pagar</span></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="plan" aria-selected="true">Qué hacer ahora</button>
+    <button role="tab" data-tab="mes" aria-selected="false">Liquidación del mes</button>
+    <button role="tab" data-tab="periodos" aria-selected="false">Períodos y vencimientos</button>
+    <button role="tab" data-tab="importar" aria-selected="false">Importar ventas ML</button>
+    <button role="tab" data-tab="anual" aria-selected="false">Anual CM05</button>
+    <button role="tab" data-tab="config" aria-selected="false">Jurisdicciones y alícuotas</button>
+    <button role="tab" data-tab="guia" aria-selected="false">Primeros pasos y SIFERE</button>
+  </nav>
+
+  <!-- MES -->
+  <section data-panel="plan" class="stack">
+    <div class="sheet">
+      <div class="row between"><h2>Tu paso a paso</h2><span class="small muted" id="planProg"></span></div>
+      <p class="small muted">Seguí los pasos en orden. Los números salen de lo que está cargado en la herramienta: si cambiás ventas o retenciones, se recalculan solos.</p>
+      <ol class="plan" id="planList"></ol>
+    </div>
+    <div class="sheet">
+      <h3>Ya hecho</h3>
+      <ul class="small muted" id="planDone" style="margin:0;padding-left:1.2em"></ul>
+    </div>
+  </section>
+
+  <section data-panel="mes" class="stack" hidden>
+    <div class="sheet">
+      <div class="row between">
+        <div class="row">
+          <label class="f">Período (mes de las ventas)
+            <select id="pSel"></select>
+          </label>
+          <span id="pStatus"></span>
+        </div>
+        <div class="row">
+          <label class="row small" style="gap:6px"><input type="checkbox" id="pDone"> Ya lo presenté</label>
+          <input type="date" id="pDoneDate" aria-label="Fecha de presentación">
+        </div>
+      </div>
+      <p class="small muted" id="pRegimen"></p>
+    </div>
+
+    <div class="sheet">
+      <div class="row between">
+        <h2>1. Ventas del mes por provincia del comprador</h2>
+        <label class="f" style="min-width:220px">Total facturado en ARCA (Mis Comprobantes)
+          <input class="money" id="pARCA" inputmode="decimal" placeholder="0,00">
+        </label>
+      </div>
+      <p class="small muted">Cada venta de Mercado Libre se asigna a la provincia donde vive el comprador. Podés importarlas del Excel de ML o cargarlas a mano. Agregá acá también ventas por otros canales (Tiendanube, en persona: esas van a la provincia donde entregás).</p>
+      <div id="pARCAcheck"></div>
+      <div class="tbl"><table id="tVentas"></table></div>
+      <div class="row"><select id="addJur" aria-label="Agregar provincia"></select><button class="btn" id="addJurBtn">Agregar provincia</button></div>
+    </div>
+
+    <div class="sheet">
+      <h2>2. Retenciones y percepciones sufridas</h2>
+      <p class="small muted">Copialas de SIFERE WEB → Consultas → Deducciones (SIRCREB, SIRTAC, SIRCUPA) para este mes. Se restan del impuesto de cada provincia. Lo que sobra queda como saldo a favor para el mes siguiente.</p>
+      <div class="tbl"><table id="tDed"></table></div>
+    </div>
+
+    <div class="sheet">
+      <div class="row between"><h2>3. Hoja para cargar en SIFERE (CM03)</h2><button class="btn" id="copyHoja">Copiar hoja</button></div>
+      <div id="hojaWarn"></div>
+      <div class="tbl"><table id="tHoja"></table></div>
+      <p class="small muted">El impuesto se calcula como base × alícuota. Si una provincia tiene impuesto mínimo mensual y lo cargaste en Jurisdicciones, se toma el mayor. SIFERE hace el cálculo oficial: si te da distinto, revisá la alícuota de esa provincia.</p>
+    </div>
+
+    <div class="sheet">
+      <div class="row between"><h2>4. Gastos del mes (para el CM05 y los coeficientes)</h2><button class="btn" id="addGasto">Agregar gasto</button></div>
+      <p class="small muted">No cambian lo que pagás en 2026, pero el CM05 del año los pide por provincia. Asignalos a la provincia donde se pagó el gasto. Filamento (materia prima) y publicidad no se computan.</p>
+      <div class="tbl"><table id="tGastos"></table></div>
+    </div>
+  </section>
+
+  <!-- PERIODOS -->
+  <section data-panel="periodos" class="stack" hidden>
+    <div class="sheet">
+      <div class="row between">
+        <h2>Calendario 2026 · CUIT terminado en <span id="cuitLbl">8 o 9</span></h2>
+        <label class="f">Mes de alta en Convenio
+          <input type="month" id="cfgAlta" min="2025-01" max="2026-12">
+        </label>
+      </div>
+      <p class="small muted">Tocá un mes para abrir su liquidación. Cada mes se presenta aunque no hayas vendido nada (va en cero). Si te atrasaste, presentá en orden desde el más viejo: así el saldo a favor se arrastra bien.</p>
+      <div class="months" id="monthGrid"></div>
+      <p class="small muted">Fechas de la Resolución General (CA) 20/2025. Diciembre 2026 vence en enero 2027 y el CM05 2026 en junio 2027: esas fechas las publica COMARB a fin de año, verificalas.</p>
+    </div>
+    <div class="sheet">
+      <h2>Si ya te llegaron multas</h2>
+      <div class="prose small">
+        <p>Las multas por no presentar las aplica tu provincia sede (ARBA) y también pueden llegar de otras provincias. Lo que más te conviene:</p>
+        <ol class="steps">
+          <li>Presentá todas las DDJJ atrasadas, aunque den cero o saldo a favor. La multa formal nace de no presentar, no de no pagar.</li>
+          <li>Revisá tu Domicilio Fiscal Electrónico de ARBA. Si presentás la DDJJ omitida y pagás la multa dentro de los 15 días de notificado, en general se reduce al 50% y no queda como antecedente.</li>
+          <li>Consultá y pagá las multas en el Sistema Integral de Multas de ARBA (arba.gov.ar). Si alguna llega de otra provincia, se paga en el sitio de esa provincia.</li>
+          <li>Si las retenciones de Mercado Pago ya cubrieron el impuesto, solo vas a pagar la multa, no impuesto.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPORTAR -->
+  <section data-panel="importar" class="stack" hidden>
+    <div class="sheet">
+      <h2>Importar el reporte de ventas de Mercado Libre</h2>
+      <p class="small muted">En Mercado Libre: Ventas → Descargar reporte (Excel). Elegí el rango de fechas que quieras: la herramienta separa las ventas por mes y por provincia del comprador, y descarta canceladas y devoluciones.</p>
+      <div class="drop" id="drop">
+        <strong>Arrastrá el Excel o CSV acá</strong>
+        <span class="small muted">o</span>
+        <input type="file" id="fileIn" accept=".xlsx,.xls,.csv">
+        <span class="small muted">El archivo se lee en tu navegador. Solo se guardan los totales por mes y provincia.</span>
+      </div>
+      <div id="impOut" class="stack"></div>
+    </div>
+  </section>
+
+  <!-- ANUAL -->
+  <section data-panel="anual" class="stack" hidden>
+    <div class="sheet">
+      <div class="row between">
+        <h2>Declaración anual CM05</h2>
+        <label class="f">Año <select id="aYear"></select></label>
+      </div>
+      <p class="small muted" id="aIntro"></p>
+      <div class="tbl"><table id="tAnual"></table></div>
+      <div id="aNotes" class="stack"></div>
+      <div class="row"><button class="btn" id="copyAnual">Copiar resumen CM05</button></div>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section data-panel="config" class="stack" hidden>
+    <div class="sheet">
+      <div class="row between">
+        <h2>Jurisdicciones y alícuotas</h2>
+        <label class="f">Terminación de CUIT
+          <select id="cfgCuit"><option value="0">0, 1 o 2</option><option value="1">3, 4 o 5</option><option value="2">6 o 7</option><option value="3">8 o 9</option></select>
+        </label>
+      </div>
+      <div class="note warn small">Cargá la alícuota de cada provincia para tu actividad (código NAES). La encontrás en SIFERE al armar el CM03 o en la ley impositiva de cada provincia. No vienen precargadas a propósito: cambian por provincia, por actividad y por año, y un número inventado te haría liquidar mal.</div>
+      <p class="small muted">Marcá "Alta en Padrón Web" en las provincias donde ya figurás inscripto. Si vendés a una provincia que no está dada de alta, tenés que agregarla con el formulario CM02.</p>
+      <div class="tbl"><table id="tJur"></table></div>
+    </div>
+  </section>
+
+  <!-- GUIA -->
+  <section data-panel="guia" class="stack" hidden>
+    <div class="grid2">
+      <div class="sheet">
+        <h2>Para ponerte en regla (una sola vez)</h2>
+        <div id="checklist"></div>
+      </div>
+      <div class="sheet">
+        <h2>Cómo presentar el CM03 cada mes</h2>
+        <ol class="steps small">
+          <li>Entrá a ARCA con clave fiscal y abrí <b>Convenio Multilateral – SIFERE WEB – DDJJ</b>. Si no aparece, agregalo en Administrador de Relaciones de Clave Fiscal.</li>
+          <li>Antes de armar la DDJJ, mirá <b>Consultas → Deducciones</b> y copiá en esta herramienta las retenciones del mes por provincia.</li>
+          <li>En SIFERE elegí <b>Nueva DDJJ → CM03</b> y el período (el mes de las ventas).</li>
+          <li>Cargá la base imponible y la alícuota de cada provincia con la hoja de la pestaña <b>Liquidación del mes</b>. Durante 2026 corresponde el régimen de inicio de actividades (art. 14 inc. a), así que la base es lo vendido en cada provincia.</li>
+          <li>En el paso de deducciones, importá las retenciones del módulo. Tienen que coincidir con las de la hoja. SIFERE arrastra el saldo a favor del mes anterior.</li>
+          <li>Presentá la DDJJ y guardá el acuse. Si hay saldo a pagar, generá el pago (VEP o Pago Electrónico COMARB) antes del vencimiento.</li>
+          <li>Volvé acá y tildá <b>Ya lo presenté</b> con la fecha.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="sheet">
+      <h2>Cómo funciona tu caso</h2>
+      <div class="prose small">
+        <p><b>Por qué no te alcanza el monotributo.</b> El régimen simplificado de Ingresos Brutos (la cuota fija junto al monotributo) es solo para quien vende en una sola provincia. Como vendés a todo el país, tributás por Convenio Multilateral: una DDJJ mensual (CM03) que reparte tus ventas entre provincias, y una anual (CM05).</p>
+        <p><b>A qué provincia va cada venta.</b> Las ventas online son "operaciones entre ausentes". Con la RG (CA) 5/2021, vender por una plataforma a un comprador de otra provincia te da presencia digital ahí, y el ingreso se asigna al domicilio del comprador.</p>
+        <p><b>Primer año (2026).</b> Como empezaste en Convenio este año, se aplica el régimen de inicio (art. 14 inc. a): cada provincia cobra sobre lo que le vendiste ese mes, sin coeficientes.</p>
+        <p><b>Desde 2027.</b> Con los ingresos y gastos de 2026 se calculan coeficientes (50% ingresos, 50% gastos, art. 2). Cada mes de 2027 se multiplica el total vendido por el coeficiente de cada provincia. En la práctica, enero a marzo pueden ir provisorios y se ajustan en el anticipo de abril.</p>
+        <p><b>Retenciones.</b> Mercado Pago te retiene Ingresos Brutos (SIRTAC sobre tarjetas, SIRCUPA sobre la cuenta, SIRCREB en bancos). No es un impuesto extra: es un pago a cuenta que restás en el CM03.</p>
+        <p class="muted">Esta herramienta te ordena los números. No reemplaza a un contador matriculado: antes de presentar los meses atrasados, conviene que alguien revise la primera DDJJ con vos.</p>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* Guardado del Gestor 3D: reemplaza la base del artifact por /api/cm (Supabase). */
+(function(){
+  function makeDb(){
+    return {
+      collection: function(){ return { onSnapshot: function(cb, onErr){
+        fetch('/api/cm', { cache: 'no-store' })
+          .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json() })
+          .then(function(j){ cb({ docs: (j.docs || []).map(function(d){ return { id: d.id, data: function(){ return d.data }, metadata: { hasPendingWrites: false } } }) }) })
+          .catch(function(e){ if(onErr) onErr(e) });
+        return function(){};
+      } } },
+      doc: function(path){ var id = path.split('/').slice(1).join('/'); return { set: function(body){
+        return fetch('/api/cm', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, data: body }) })
+          .then(function(r){ if(!r.ok) throw new Error('No se pudo guardar (' + r.status + ')') });
+      } } }
+    };
+  }
+  window.claude = { use: function(n){ return Promise.resolve(n === 'db' ? makeDb() : null) } };
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+"use strict";
+const JUR=[["901","CABA"],["902","Buenos Aires"],["903","Catamarca"],["904","Córdoba"],["905","Corrientes"],["906","Chaco"],["907","Chubut"],["908","Entre Ríos"],["909","Formosa"],["910","Jujuy"],["911","La Pampa"],["912","La Rioja"],["913","Mendoza"],["914","Misiones"],["915","Neuquén"],["916","Río Negro"],["917","Salta"],["918","San Juan"],["919","San Luis"],["920","Santa Cruz"],["921","Santa Fe"],["922","Santiago del Estero"],["923","Tierra del Fuego"],["924","Tucumán"]];
+const JN=Object.fromEntries(JUR);
+const SEDE="902";
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const MCORTO=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+// RG (CA) 20/2025 — vencimientos 2026 por grupo de CUIT [0-2, 3-5, 6-7, 8-9]
+const VTO={"2026-01":["2026-02-13","2026-02-18","2026-02-19","2026-02-20"],"2026-02":["2026-03-13","2026-03-16","2026-03-17","2026-03-18"],"2026-03":["2026-04-15","2026-04-16","2026-04-17","2026-04-20"],"2026-04":["2026-05-15","2026-05-18","2026-05-19","2026-05-20"],"2026-05":["2026-06-16","2026-06-17","2026-06-18","2026-06-19"],"2026-06":["2026-07-15","2026-07-16","2026-07-17","2026-07-20"],"2026-07":["2026-08-14","2026-08-18","2026-08-19","2026-08-20"],"2026-08":["2026-09-15","2026-09-16","2026-09-17","2026-09-18"],"2026-09":["2026-10-15","2026-10-16","2026-10-19","2026-10-20"],"2026-10":["2026-11-13","2026-11-16","2026-11-17","2026-11-18"],"2026-11":["2026-12-15","2026-12-16","2026-12-17","2026-12-18"]};
+const DED=[["percep","Percepciones ML"],["sirtac","SIRTAC"],["sircupa","SIRCUPA"],["sircreb","SIRCREB"],["otras","Otras"]];
+const GTIPOS=[["envios","Envíos y fletes de ventas",true],["comisiones","Comisiones Mercado Libre / Mercado Pago",true],["servicios","Luz, internet, alquiler, servicios",true],["mantenimiento","Repuestos y mantenimiento de impresoras",true],["otros","Otros gastos de la actividad",true],["materia","Filamento / materia prima (no computa)",false],["publicidad","Publicidad (no computa)",false],["bienes","Compra de impresoras u otros bienes de uso (no computa)",false],["impuestos","Impuestos y monotributo (no computa)",false]];
+const GT=Object.fromEntries(GTIPOS.map(g=>[g[0],g]));
+
+const fmt=new Intl.NumberFormat("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const $=s=>document.querySelector(s);
+const money=n=>"$ "+fmt.format(Math.round((+n||0)*100)/100);
+const pnum=s=>{if(typeof s==="number")return s;s=String(s||"").replace(/[$\s]/g,"");if(!s)return 0;if(s.includes(",")){s=s.replace(/\./g,"").replace(",",".")}else if((s.match(/\./g)||[]).length>1){s=s.replace(/\./g,"")}const v=parseFloat(s);return isFinite(v)?v:0};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const ymAdd=(ym,k)=>{let [y,m]=ym.split("-").map(Number);m+=k;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+"-"+String(m).padStart(2,"0")};
+const ymLabel=ym=>{const [y,m]=ym.split("-");return MESES[+m-1][0].toUpperCase()+MESES[+m-1].slice(1)+" "+y};
+const dLabel=iso=>{const [y,m,d]=iso.split("-");return (+d)+" "+MCORTO[+m-1].toLowerCase()+" "+y};
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,2200)}
+
+// ---------- state ----------
+let config={alta:"2026-01",cuit:"3",jurs:{},checks:{}};
+let periods={};
+config.jurs[SEDE]={alta:true,alic:"",min:""};
+let db=null,uiPeriod=null;
+
+function nowYM(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function periodList(){const out=[];const last=ymAdd(nowYM(),-1);let p=config.alta||"2026-01";let guard=0;while(p<=last&&guard<60){out.push(p);p=ymAdd(p,1);guard++}
+  Object.keys(periods).forEach(k=>{const p=periods[k];if(!out.includes(k)&&/^\d{4}-\d{2}$/.test(k)&&k>=(config.alta||"2026-01")&&p&&(p.done||Object.keys(p.ventas||{}).length))out.push(k)});return out.sort()}
+function P(ym){if(!periods[ym])periods[ym]={ventas:{},ded:{},gastos:[],arca:"",done:false,doneDate:""};const p=periods[ym];p.ventas=p.ventas||{};p.ded=p.ded||{};p.gastos=p.gastos||[];return p}
+function vto(ym){const v=VTO[ym];return v?v[+config.cuit]:null}
+
+// ---------- persistence ----------
+const dirty=new Set();let saveTimer=null,saving=false;
+function setSave(t){$("#saveState").textContent=t}
+function markDirty(key){dirty.add(key);setSave("Cambios sin guardar…");clearTimeout(saveTimer);saveTimer=setTimeout(flush,900)}
+let synced=false;
+async function flush(){if(db&&!synced){clearTimeout(saveTimer);saveTimer=setTimeout(flush,700);return}if(saving){clearTimeout(saveTimer);saveTimer=setTimeout(flush,600);return}saving=true;const keys=[...dirty];dirty.clear();
+  try{
+    if(db){for(const k of keys){const body=k==="config"?config:P(k);await db.doc("cm/"+(k==="config"?"config":"p"+k)).set(JSON.parse(JSON.stringify(body)))}setSave("Guardado en el gestor")}
+    else{try{localStorage.setItem("cm-config",JSON.stringify(config));localStorage.setItem("cm-periods",JSON.stringify(periods));setSave("Guardado en este navegador")}catch(e){setSave("No se pudo guardar")}}
+  }catch(e){keys.forEach(k=>dirty.add(k));setSave(e&&e.code==="quota_exceeded"?"Sin espacio para guardar":"No se pudo guardar, reintento…");clearTimeout(saveTimer);saveTimer=setTimeout(flush,4000)}
+  saving=false}
+
+async function load(){
+  try{const c=localStorage.getItem("cm-config"),p=localStorage.getItem("cm-periods");if(c)config=Object.assign(config,JSON.parse(c));if(p)periods=JSON.parse(p)}catch(e){}
+  render();
+  try{db=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){db=null}
+  if(db){let first=true;
+    db.collection("cm").onSnapshot(snap=>{
+      snap.docs.forEach(d=>{const key=d.id==="config"?"config":d.id.slice(1);if(dirty.has(key)||d.metadata.hasPendingWrites)return;const b=JSON.parse(JSON.stringify(d.data()||{}));
+        if(d.id==="config")config=Object.assign({alta:"2026-06",cuit:"3",jurs:{},checks:{}},b);else if(d.id.startsWith("p"))periods[key]=b});
+      fixConfig();if(first){setSave(dirty.size?"Cambios sin guardar…":"Guardado en el gestor");first=false;synced=true}render()},
+      e=>{setSave("Sin conexión al guardado: uso este navegador");db=null;synced=true});
+  } else setSave("Guardado en este navegador");
+  fixConfig();render()}
+function fixConfig(){config.jurs=config.jurs||{};if(!config.jurs[SEDE])config.jurs[SEDE]={alta:true,alic:"",min:""};config.checks=config.checks||{}}
+
+// ---------- calc ----------
+function ventasTot(p){return Object.values(p.ventas).reduce((a,b)=>a+pnum(b),0)}
+function dedTot(p,j){const d=p.ded[j]||{};return DED.reduce((a,[k])=>a+pnum(d[k]),0)}
+function coefsFor(year){// from previous year data
+  const prev=String(year-1);const ing={},gas={};let ti=0,tg=0;
+  Object.keys(periods).filter(k=>k.startsWith(prev)).forEach(k=>{const p=P(k);for(const j in p.ventas){const v=pnum(p.ventas[j]);ing[j]=(ing[j]||0)+v;ti+=v}p.gastos.forEach(g=>{if(GT[g.tipo]&&GT[g.tipo][2]){const v=pnum(g.monto);gas[g.jur]=(gas[g.jur]||0)+v;tg+=v}})});
+  if(!ti)return null;const out={};const js=new Set([...Object.keys(ing),...Object.keys(gas)]);
+  js.forEach(j=>{const ci=(ing[j]||0)/ti;const cg=tg?(gas[j]||0)/tg:ci;out[j]=0.5*ci+0.5*cg});return {coef:out,ing,gas,ti,tg}}
+function regimen(ym){const y=+ym.slice(0,4),ay=+(config.alta||"2026-01").slice(0,4);if(y<=ay)return {art14:true};const c=coefsFor(y);return c?{art14:false,coef:c.coef}:{art14:true,sinDatos:true}}
+function liquidar(ym){const p=P(ym);const r=regimen(ym);const tot=ventasTot(p);const js=new Set(Object.keys(p.ventas).filter(j=>pnum(p.ventas[j])));
+  if(!r.art14)Object.keys(r.coef).forEach(j=>js.add(j));Object.keys(p.ded).forEach(j=>{if(dedTot(p,j))js.add(j)});
+  const prev=saldoAnterior(ym);Object.keys(prev).forEach(j=>{if(prev[j])js.add(j)});
+  const rows=[...js].sort().map(j=>{const base=r.art14?pnum(p.ventas[j]):tot*(r.coef[j]||0);const cj=config.jurs[j]||{};const alic=cj.alic===""||cj.alic==null?null:pnum(cj.alic);
+    let imp=alic==null?0:base*alic/100;const min=pnum(cj.min);if(alic!=null&&min&&base>0&&imp<min)imp=min;const ded=dedTot(p,j);const ant=prev[j]||0;const saldo=imp-ded-ant;
+    return {j,base,alic,imp,ded,ant,saldo,coef:r.art14?null:(r.coef[j]||0)}});
+  return {rows,r,tot}}
+function saldoAnterior(ym){// saldo a favor de libre disponibilidad que viene del período anterior
+  const list=periodList().filter(k=>k<ym);if(!list.length)return {};const last=list[list.length-1];const L=liquidar(last);const out={};L.rows.forEach(x=>{if(x.saldo<0)out[x.j]=-x.saldo});return out}
+
+// ---------- render ----------
+function render(){renderStrip();renderPlan();renderMes();renderPeriodos();renderConfig();renderAnual();renderGuia()}
+function renderStrip(){const list=periodList();const pend=list.filter(k=>!P(k).done);
+  $("#sPend").textContent=pend.length;$("#sPendSub").textContent=pend.length?("Desde "+ymLabel(pend[0]).toLowerCase()):"Todo presentado";
+  const t=today();let next=null;for(const ym of Object.keys(VTO).sort()){const d=vto(ym);if(d>=t&&!(periods[ym]&&periods[ym].done)){next=[ym,d];break}}
+  if(next){$("#sNext").textContent=dLabel(next[1]);$("#sNextSub").textContent="CM03 de "+ymLabel(next[0]).toLowerCase()+(next[1]===t?" · vence hoy":"")}else{$("#sNext").textContent="—";$("#sNextSub").textContent=""}
+  let fav=0,pag=0;if(list.length){const L=liquidar(list[list.length-1]);L.rows.forEach(x=>{if(x.saldo<0)fav+=-x.saldo})}
+  pend.forEach(k=>liquidar(k).rows.forEach(x=>{if(x.saldo>0)pag+=x.saldo}));$("#sFavor").textContent=money(fav);$("#sPagar").textContent=money(pag)}
+function statusPill(ym){const p=P(ym);const v=vto(ym);const t=today();if(p.done)return '<span class="pill ok">Presentado'+(p.doneDate?" "+esc(dLabel(p.doneDate)):"")+'</span>';
+  if(v&&v<t)return '<span class="pill bad">Vencido '+esc(dLabel(v))+'</span>';if(v&&v===t)return '<span class="pill warn">Vence hoy</span>';if(v)return '<span class="pill info">Vence '+esc(dLabel(v))+'</span>';return '<span class="pill info">Fecha a confirmar</span>'}
+function jurOptions(exclude){return JUR.filter(([c])=>!exclude.includes(c)).map(([c,n])=>`<option value="${c}">${c} · ${esc(n)}</option>`).join("")}
+
+function renderMes(){const list=periodList();if(!uiPeriod||!list.includes(uiPeriod)){uiPeriod=list.find(k=>!P(k).done)||list[list.length-1]}
+  $("#pSel").innerHTML=list.map(k=>`<option value="${k}">${ymLabel(k)}${P(k).done?" · presentado":""}</option>`).join("");$("#pSel").value=uiPeriod;
+  const p=P(uiPeriod);$("#pStatus").innerHTML=statusPill(uiPeriod);$("#pDone").checked=!!p.done;$("#pDoneDate").value=p.doneDate||"";$("#pDoneDate").hidden=!p.done;
+  const L=liquidar(uiPeriod);
+  $("#pRegimen").innerHTML=L.r.art14?(L.r.sinDatos?"No hay datos del año anterior en la herramienta: se muestra el régimen de inicio (art. 14 inc. a). Cargá el año anterior para calcular coeficientes.":"Régimen de inicio de actividades (art. 14 inc. a): la base de cada provincia es lo que le vendiste este mes."):"Régimen general (art. 2): la base es el total del mes × el coeficiente unificado calculado con el año anterior.";
+  // ventas
+  const vj=Object.keys(p.ventas).sort();const tot=ventasTot(p);
+  $("#tVentas").innerHTML=`<thead><tr><th>Código</th><th>Provincia</th><th class="r">Ventas del mes</th><th class="r">% del total</th><th>Padrón Web</th><th></th></tr></thead><tbody>`+
+    (vj.length?vj.map(j=>`<tr><td class="num">${j}</td><td>${esc(JN[j])}</td><td class="r"><input class="money" data-v="${j}" inputmode="decimal" value="${p.ventas[j]===""?"":esc(fmt.format(pnum(p.ventas[j])))}"></td><td class="r num">${tot?(pnum(p.ventas[j])/tot*100).toFixed(2).replace(".",",")+" %":"—"}</td><td>${(config.jurs[j]&&config.jurs[j].alta)?'<span class="pill ok">Alta</span>':'<span class="pill warn">Sin alta: CM02</span>'}</td><td><button class="btn ghost danger" data-rmv="${j}" aria-label="Quitar ${esc(JN[j])}">Quitar</button></td></tr>`).join(""):`<tr><td colspan="6" class="muted">Sin ventas cargadas para este mes. Importá el Excel de Mercado Libre o agregá provincias abajo. Si no vendiste nada, igual presentá el CM03 en cero.</td></tr>`)+
+    `</tbody><tfoot><tr class="total"><td></td><td>Total</td><td class="r num">${money(tot)}</td><td class="r num">${tot?"100,00 %":""}</td><td colspan="2"></td></tr></tfoot>`;
+  $("#addJur").innerHTML=jurOptions(vj);$("#pARCA").value=p.arca===""||p.arca==null?"":fmt.format(pnum(p.arca));
+  const arca=pnum(p.arca);let ac="";if(arca&&Math.abs(arca-tot)>1){ac=`<div class="note warn small">La suma por provincia (${money(tot)}) no coincide con lo facturado en ARCA (${money(arca)}). Diferencia: ${money(arca-tot)}. Lo que declarás tiene que cerrar con tus facturas: revisá ventas fuera de ML, canceladas o facturas de otro mes.</div>`}else if(arca&&tot){ac='<div class="note small">Las ventas por provincia cierran con lo facturado en ARCA.</div>'}$("#pARCAcheck").innerHTML=ac;
+  // deducciones
+  const dj=[...new Set([...vj,...Object.keys(p.ded),SEDE])].sort();
+  $("#tDed").innerHTML=`<thead><tr><th>Provincia</th>${DED.map(([,n])=>`<th class="r">${n}</th>`).join("")}<th class="r">Total</th></tr></thead><tbody>`+
+    dj.map(j=>{const d=p.ded[j]||{};return `<tr><td><span class="num">${j}</span> ${esc(JN[j])}</td>${DED.map(([k])=>`<td><input class="money" data-d="${j}|${k}" inputmode="decimal" value="${d[k]?esc(fmt.format(pnum(d[k]))):""}" placeholder="0,00"></td>`).join("")}<td class="r num">${money(dedTot(p,j))}</td></tr>`}).join("")+
+    `</tbody><tfoot><tr class="total"><td>Total</td>${DED.map(([k])=>`<td class="r num">${money(dj.reduce((a,j)=>a+pnum((p.ded[j]||{})[k]),0))}</td>`).join("")}<td class="r num">${money(dj.reduce((a,j)=>a+dedTot(p,j),0))}</td></tr></tfoot>`;
+  // hoja
+  const warns=[];const sinAlic=L.rows.filter(x=>x.base>0&&x.alic==null).map(x=>JN[x.j]);if(sinAlic.length)warns.push(`Falta la alícuota de: ${sinAlic.join(", ")}. Cargala en Jurisdicciones y alícuotas.`);
+  const sinAlta=L.rows.filter(x=>x.base>0&&!(config.jurs[x.j]&&config.jurs[x.j].alta)).map(x=>JN[x.j]);if(sinAlta.length)warns.push(`Vendiste a provincias que no marcaste como dadas de alta: ${sinAlta.join(", ")}. Verificalo en Padrón Web y, si falta, agregalas con el CM02 antes de presentar.`);
+  $("#hojaWarn").innerHTML=warns.map(w=>`<div class="note warn small">${esc(w)}</div>`).join("");
+  let T={base:0,imp:0,ded:0,ant:0,pag:0,fav:0};
+  $("#tHoja").innerHTML=`<thead><tr><th>Cód.</th><th>Provincia</th>${L.r.art14?"":'<th class="r">Coef.</th>'}<th class="r">Base imponible</th><th class="r">Alícuota</th><th class="r">Impuesto</th><th class="r">Retenciones</th><th class="r">Saldo a favor ant.</th><th class="r">A pagar</th><th class="r">Saldo a favor</th></tr></thead><tbody>`+
+    (L.rows.length?L.rows.map(x=>{T.base+=x.base;T.imp+=x.imp;T.ded+=x.ded;T.ant+=x.ant;if(x.saldo>0)T.pag+=x.saldo;else T.fav+=-x.saldo;
+      return `<tr><td class="num">${x.j}</td><td>${esc(JN[x.j])}</td>${L.r.art14?"":`<td class="r num">${x.coef.toFixed(4).replace(".",",")}</td>`}<td class="r num">${money(x.base)}</td><td class="r num">${x.alic==null?'<span class="pill warn">falta</span>':fmt.format(x.alic)+" %"}</td><td class="r num">${money(x.imp)}</td><td class="r num">${money(x.ded)}</td><td class="r num">${money(x.ant)}</td><td class="r num">${x.saldo>0?money(x.saldo):"—"}</td><td class="r num">${x.saldo<0?money(-x.saldo):"—"}</td></tr>`}).join(""):`<tr><td colspan="10" class="muted">CM03 en cero: no hay ventas ni retenciones este mes.</td></tr>`)+
+    `</tbody><tfoot><tr class="total"><td></td><td>Total</td>${L.r.art14?"":"<td></td>"}<td class="r num">${money(T.base)}</td><td></td><td class="r num">${money(T.imp)}</td><td class="r num">${money(T.ded)}</td><td class="r num">${money(T.ant)}</td><td class="r num">${money(T.pag)}</td><td class="r num">${money(T.fav)}</td></tr></tfoot>`;
+  // gastos
+  $("#tGastos").innerHTML=`<thead><tr><th>Detalle</th><th>Tipo</th><th>Provincia del gasto</th><th class="r">Monto</th><th>Computa</th><th></th></tr></thead><tbody>`+
+    (p.gastos.length?p.gastos.map((g,i)=>`<tr><td><input data-g="${i}|desc" value="${esc(g.desc)}" placeholder="Ej: Envíos Flex octubre" style="width:100%"></td><td><select data-g="${i}|tipo">${GTIPOS.map(t=>`<option value="${t[0]}"${t[0]===g.tipo?" selected":""}>${esc(t[1])}</option>`).join("")}</select></td><td><select data-g="${i}|jur">${JUR.map(([c,n])=>`<option value="${c}"${c===g.jur?" selected":""}>${esc(n)}</option>`).join("")}</select></td><td><input class="money" data-g="${i}|monto" inputmode="decimal" value="${g.monto?esc(fmt.format(pnum(g.monto))):""}" placeholder="0,00"></td><td>${GT[g.tipo]&&GT[g.tipo][2]?'<span class="pill ok">Sí</span>':'<span class="pill info">No</span>'}</td><td><button class="btn ghost danger" data-grm="${i}">Quitar</button></td></tr>`).join(""):`<tr><td colspan="6" class="muted">Sin gastos cargados. Ejemplos que sí computan: envíos que pagás vos, comisiones de ML, luz e internet del taller.</td></tr>`)+`</tbody>`;
+}
+
+function dedDetail(p,j){const d=p.ded[j]||{};return DED.filter(([k])=>pnum(d[k])).map(([k,n])=>n+" "+money(d[k])).join(" + ")}
+function renderPlan(){const list=periodList();const t=today();const pend=list.filter(k=>!P(k).done);const extras=(config.extras||[]);
+  const items=[];let firstOpen=true;
+  pend.forEach(ym=>{const L=liquidar(ym);const p=P(ym);const v=vto(ym);const pag=L.rows.reduce((a,x)=>a+(x.saldo>0?x.saldo:0),0);
+    const lines=L.rows.length?L.rows.map(x=>{const dd=dedDetail(p,x.j);return `<li><b>${x.j} ${esc(JN[x.j])}:</b> base <span class="num">${money(x.base)}</span>${x.alic==null?' · <span class="pill warn">falta alícuota</span>':` × ${fmt.format(x.alic)}% = impuesto <span class="num">${money(x.imp)}</span>`}${dd?` · deducciones: ${esc(dd)}`:""}${x.ant?` · saldo a favor anterior <span class="num">${money(x.ant)}</span>`:""} → ${x.saldo>0?`<b>a pagar <span class="num">${money(x.saldo)}</span></b>`:`queda saldo a favor <span class="num">${money(-x.saldo)}</span>`}</li>`}).join(""):'<li>Base $ 0 en 901 CABA y 902 Buenos Aires, sin deducciones.</li>';
+    const noBase=L.rows.length&&!L.tot?'<li>Las dos jurisdicciones van con base $ 0 (no vendiste ese mes).</li>':"";
+    const hasPercep=Object.values(p.ded).some(d=>pnum(d.percep));
+    const notYet=v&&v>t&&ym>=nowYM().slice(0,7);const future=ym>=nowYM();
+    items.push({now:firstOpen&&!future,html:`<div class="row between"><h3>Presentar el CM03 de ${ymLabel(ym).toLowerCase()}</h3>${statusPill(ym)}</div>
+      ${future?'<p class="small muted">El mes todavía no terminó: cargá las ventas que falten y las percepciones del ciclo de ML antes de presentar.</p>':""}
+      <p class="small">En SIFERE WEB: Nueva DDJJ → CM03 → período ${ym.slice(5)}/${ym.slice(0,4)} → actividad 479101.</p>
+      ${ym.slice(0,4)===(config.alta||"2026").slice(0,4)?`<p class="small note warn">En la pantalla de <b>Coeficientes</b>: dejá el coeficiente en 0,0000 en 901 y 902, tildá <b>¿Es Art. 14?</b> en las dos, no tildes “Art. 2 con coef. cero” y tocá Grabar Coeficientes. Las alícuotas (3% y 2,5%) van después, en la pantalla de base imponible.</p>`:""}
+      <ul class="lines small">${noBase}${lines}</ul>
+      ${hasPercep?'<p class="small note">Las percepciones de Mercado Libre probablemente no aparezcan solas en SIFERE. Si no están, cargalas a mano en Deducciones → Percepciones: jurisdicción, CUIT de Mercado Libre S.R.L. (figura en la factura de ML), fecha y número de esa factura, e importe.</p>':""}
+      <p class="small res">${pag>0?`Total a pagar: <span class="num">${money(pag)}</span> más intereses por atraso si ya venció. Generá el pago desde SIFERE.`:"No hay nada para pagar: presentala igual."}</p>
+      <div class="row"><button class="btn primary" data-plandone="${ym}">Marcar como presentado</button><button class="btn ghost" data-open="${ym}">Ver liquidación</button></div>`});
+    if(!future)firstOpen=false});
+  extras.filter(e=>!e.done).forEach(e=>items.push({now:false,html:`<div class="row between"><h3>${esc(e.title)}</h3>${e.due?`<span class="pill ${e.due<t?"bad":"info"}">Vence ${esc(dLabel(e.due))}</span>`:""}</div><p class="small">${esc(e.detail)}</p><div class="row"><button class="btn" data-exdone="${esc(e.id)}">Listo</button></div>`}));
+  const order=items.filter(i=>!/Presentar el CM03 de/.test(i.html)||true);
+  $("#planList").innerHTML=order.map(i=>`<li class="${i.now?"now":""}"><div class="body">${i.html}</div></li>`).join("")||'<li><div class="body"><h3>Estás al día</h3><p class="small muted">No hay declaraciones ni tareas pendientes. El próximo CM03 se arma con las ventas del mes que termina.</p></div></li>';
+  const done=list.filter(k=>P(k).done).map(k=>`CM03 de ${ymLabel(k).toLowerCase()}${P(k).doneDate?" · presentado el "+dLabel(P(k).doneDate):""}`).concat(extras.filter(e=>e.done).map(e=>e.title));
+  $("#planDone").innerHTML=done.length?done.map(d=>`<li>${esc(d)}</li>`).join(""):"<li>Todavía nada. Empezá por el paso 1.</li>";
+  $("#planProg").textContent=`${done.length} de ${done.length+items.length} pasos hechos`}
+
+function renderPeriodos(){$("#cfgAlta").value=config.alta||"2026-01";$("#cuitLbl").textContent=["0, 1 o 2","3, 4 o 5","6 o 7","8 o 9"][+config.cuit];
+  const list=periodList();$("#monthGrid").innerHTML=list.map(k=>{const L=liquidar(k);const pag=L.rows.reduce((a,x)=>a+(x.saldo>0?x.saldo:0),0);const tot=L.tot;
+    return `<button class="month${k===uiPeriod?" sel":""}" data-open="${k}"><b>${ymLabel(k)}</b>${statusPill(k)}<span class="small muted">Ventas <span class="num">${money(tot)}</span></span><span class="small muted">A pagar <span class="num">${money(pag)}</span></span></button>`}).join("")||'<p class="muted">Elegí el mes de alta para ver tus períodos.</p>'}
+
+function renderConfig(){$("#cfgCuit").value=config.cuit;
+  $("#tJur").innerHTML=`<thead><tr><th>Cód.</th><th>Provincia</th><th>Alta en Padrón Web</th><th class="r">Alícuota %</th><th class="r">Mínimo mensual $</th></tr></thead><tbody>`+
+    JUR.map(([c,n])=>{const j=config.jurs[c]||{};return `<tr><td class="num">${c}</td><td>${esc(n)}${c===SEDE?' <span class="pill info">Sede</span>':""}</td><td><input type="checkbox" data-ja="${c}"${j.alta?" checked":""} aria-label="Alta en ${esc(n)}"></td><td class="r"><input class="pct" data-jal="${c}" inputmode="decimal" value="${j.alic==null||j.alic===""?"":esc(String(j.alic).replace(".",","))}" placeholder="—"></td><td class="r"><input class="money" style="max-width:9em" data-jm="${c}" inputmode="decimal" value="${j.min?esc(fmt.format(pnum(j.min))):""}" placeholder="—"></td></tr>`}).join("")+`</tbody>`}
+
+function renderAnual(){const years=[...new Set(periodList().map(k=>k.slice(0,4)))];if(!years.length)years.push("2026");const sel=$("#aYear").value&&years.includes($("#aYear").value)?$("#aYear").value:years[0];
+  $("#aYear").innerHTML=years.map(y=>`<option${y===sel?" selected":""}>${y}</option>`).join("");
+  const c=coefsFor(+sel+1);const venc=sel==="2025"?"30 de junio de 2026":"alrededor del 30 de junio de "+(+sel+1)+" (fecha a confirmar por COMARB)";
+  $("#aIntro").textContent=`El CM05 del año ${sel} vence ${venc}. Junta los ingresos y gastos de todo el año por provincia y calcula los coeficientes que vas a usar en ${+sel+1}.`;
+  if(!c){$("#tAnual").innerHTML=`<tbody><tr><td class="muted">Todavía no hay ventas cargadas en ${sel}.</td></tr></tbody>`;$("#aNotes").innerHTML="";return}
+  const js=Object.keys(c.coef).sort();let sc=0;
+  $("#tAnual").innerHTML=`<thead><tr><th>Cód.</th><th>Provincia</th><th class="r">Ingresos ${sel}</th><th class="r">Coef. ingresos</th><th class="r">Gastos computables</th><th class="r">Coef. gastos</th><th class="r">Coeficiente unificado ${+sel+1}</th></tr></thead><tbody>`+
+    js.map(j=>{const ci=(c.ing[j]||0)/c.ti,cg=c.tg?(c.gas[j]||0)/c.tg:0;sc+=c.coef[j];return `<tr><td class="num">${j}</td><td>${esc(JN[j])}</td><td class="r num">${money(c.ing[j]||0)}</td><td class="r num">${ci.toFixed(4).replace(".",",")}</td><td class="r num">${money(c.gas[j]||0)}</td><td class="r num">${cg.toFixed(4).replace(".",",")}</td><td class="r num"><b>${c.coef[j].toFixed(4).replace(".",",")}</b></td></tr>`}).join("")+
+    `</tbody><tfoot><tr class="total"><td></td><td>Total</td><td class="r num">${money(c.ti)}</td><td class="r num">1,0000</td><td class="r num">${money(c.tg)}</td><td class="r num">${c.tg?"1,0000":"—"}</td><td class="r num">${sc.toFixed(4).replace(".",",")}</td></tr></tfoot>`;
+  const notes=[];if(!c.tg)notes.push(["warn","No cargaste gastos computables: el coeficiente sale solo de ingresos. El CM05 pide ambos, cargá los gastos de cada mes."]);
+  const meses=periodList().filter(k=>k.startsWith(sel)).length;if(meses<3)notes.push(["warn",`Tenés menos de 3 meses de actividad en ${sel}. En ese caso suele mantenerse el régimen de inicio el año siguiente: consultalo antes de aplicar estos coeficientes.`]);
+  notes.push(["","En el CM05 de SIFERE cargás, por provincia, los ingresos y gastos del año, el impuesto determinado y los pagos de cada mes. Los totales mensuales los tenés en la pestaña Períodos."]);
+  $("#aNotes").innerHTML=notes.map(([k,t])=>`<div class="note ${k} small">${esc(t)}</div>`).join("");
+  $("#copyAnual").onclick=()=>copy(["CM05 "+sel+" · coeficientes para "+(+sel+1),"Cod\tProvincia\tIngresos\tGastos computables\tCoeficiente",...js.map(j=>`${j}\t${JN[j]}\t${fmt.format(c.ing[j]||0)}\t${fmt.format(c.gas[j]||0)}\t${c.coef[j].toFixed(4).replace(".",",")}`)].join("\n"))}
+
+const CHECKS=[["padron","Entrar a Padrón Web (ARCA → Convenio Multilateral – Padrón Web) y anotar fecha de alta, actividad (código NAES) y jurisdicciones dadas de alta."],["cm02","Dar de alta con el CM02 las provincias a las que vendés y no figuran. Cargá el mes de alta en Períodos."],["simplif","Revisar en ARCA si tu cuota de monotributo incluye el componente de Ingresos Brutos de ARBA. Si estás en Convenio, ese componente no corresponde: pedí la baja del régimen simplificado en ARBA para no pagar dos veces."],["sifere","Habilitar el servicio SIFERE WEB en Administrador de Relaciones de Clave Fiscal."],["ml","Cargar tu condición de monotributista en Mercado Libre / Mercado Pago (Mis datos) para que te retengan con la alícuota que corresponde."],["alic","Cargar la alícuota de cada provincia en Jurisdicciones y alícuotas."],["atraso","Presentar los CM03 atrasados en orden, del mes más viejo al más nuevo."],["multas","Revisar el Domicilio Fiscal Electrónico de ARBA y pagar las multas con la reducción del 50% si estás dentro de los 15 días."],["contador","Revisar la primera DDJJ con un contador matriculado antes de presentar el resto."]];
+function renderGuia(){$("#checklist").innerHTML=CHECKS.map(([k,t])=>`<label class="check"><input type="checkbox" data-ck="${k}"${config.checks[k]?" checked":""}><span class="small">${esc(t)}</span></label>`).join("")}
+
+// ---------- copy ----------
+function copy(text){const ok=()=>toast("Copiado");const fb=()=>{const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){toast("Seleccioná y copiá a mano")}ta.remove()};
+  try{navigator.clipboard.writeText(text).then(ok,fb)}catch(e){fb()}}
+$("#copyHoja").addEventListener("click",()=>{const L=liquidar(uiPeriod);const lines=["CM03 "+ymLabel(uiPeriod)+(L.r.art14?" · art. 14 inc. a":" · art. 2"),"Cod\tProvincia\tBase imponible\tAlicuota\tImpuesto\tRetenciones\tSaldo a favor ant.\tA pagar\tSaldo a favor"];
+  L.rows.forEach(x=>lines.push([x.j,JN[x.j],fmt.format(x.base),x.alic==null?"falta":fmt.format(x.alic),fmt.format(x.imp),fmt.format(x.ded),fmt.format(x.ant),x.saldo>0?fmt.format(x.saldo):"0,00",x.saldo<0?fmt.format(-x.saldo):"0,00"].join("\t")));copy(lines.join("\n"))});
+
+// ---------- events ----------
+document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function showTab(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));document.querySelectorAll("[data-panel]").forEach(s=>s.hidden=s.dataset.panel!==t)}
+$("#pSel").addEventListener("change",e=>{uiPeriod=e.target.value;render()});
+$("#pDone").addEventListener("change",e=>{const p=P(uiPeriod);p.done=e.target.checked;if(p.done&&!p.doneDate)p.doneDate=today();markDirty(uiPeriod);render()});
+$("#pDoneDate").addEventListener("change",e=>{P(uiPeriod).doneDate=e.target.value;markDirty(uiPeriod);render()});
+$("#pARCA").addEventListener("change",e=>{P(uiPeriod).arca=pnum(e.target.value);markDirty(uiPeriod);render()});
+$("#addJurBtn").addEventListener("click",()=>{const j=$("#addJur").value;if(!j)return;P(uiPeriod).ventas[j]=0;markDirty(uiPeriod);render()});
+$("#addGasto").addEventListener("click",()=>{P(uiPeriod).gastos.push({desc:"",tipo:"envios",jur:SEDE,monto:0});markDirty(uiPeriod);render()});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
+  if(d.v){P(uiPeriod).ventas[d.v]=pnum(t.value);markDirty(uiPeriod);render()}
+  else if(d.d){const [j,k]=d.d.split("|");const p=P(uiPeriod);p.ded[j]=p.ded[j]||{};p.ded[j][k]=pnum(t.value);markDirty(uiPeriod);render()}
+  else if(d.g){const [i,k]=d.g.split("|");const g=P(uiPeriod).gastos[+i];g[k]=k==="monto"?pnum(t.value):t.value;markDirty(uiPeriod);render()}
+  else if(d.ja){const j=config.jurs[d.ja]=config.jurs[d.ja]||{};j.alta=t.checked;markDirty("config");render()}
+  else if(d.jal){const j=config.jurs[d.jal]=config.jurs[d.jal]||{};j.alic=t.value.trim()===""?"":pnum(t.value);markDirty("config");render()}
+  else if(d.jm){const j=config.jurs[d.jm]=config.jurs[d.jm]||{};j.min=pnum(t.value);markDirty("config");render()}
+  else if(d.ck){config.checks[d.ck]=t.checked;markDirty("config")}
+});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.rmv){delete P(uiPeriod).ventas[d.rmv];markDirty(uiPeriod);render()}
+  else if(d.plandone){const p=P(d.plandone);p.done=true;p.doneDate=today();markDirty(d.plandone);render();toast("Marcado como presentado")}
+  else if(d.exdone){const e=(config.extras||[]).find(x=>x.id===d.exdone);if(e){e.done=true;markDirty("config");render()}}
+  else if(d.grm!=null){P(uiPeriod).gastos.splice(+d.grm,1);markDirty(uiPeriod);render()}
+  else if(d.open){uiPeriod=d.open;render();showTab("mes");window.scrollTo(0,0)}});
+$("#cfgAlta").addEventListener("change",e=>{if(e.target.value){config.alta=e.target.value;markDirty("config");render()}});
+$("#cfgCuit").addEventListener("change",e=>{config.cuit=e.target.value;markDirty("config");render()});
+$("#aYear").addEventListener("change",renderAnual);
+
+// ---------- import ML ----------
+const norm=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+const PROV=Object.fromEntries(JUR.map(([c,n])=>[norm(n),c]));Object.assign(PROV,{"capital federal":"901","ciudad autonoma de buenos aires":"901","caba":"901","ciudad de buenos aires":"901","provincia de buenos aires":"902","gba":"902","tierra del fuego antartida e islas del atlantico sur":"923","santiago del estero":"922"});
+function provCode(v){const n=norm(v);if(!n)return null;if(PROV[n])return PROV[n];if(/capital federal|ciudad autonoma|^caba/.test(n))return "901";for(const k in PROV){if(k.length>4&&n===k)return PROV[k]}return null}
+function parseDate(v){if(v==null||v==="")return null;if(typeof v==="number"&&window.XLSX){const d=XLSX.SSF.parse_date_code(v);if(d)return d.y+"-"+String(d.m).padStart(2,"0")}
+  if(v instanceof Date)return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0");const s=norm(v);let m=s.match(/(\d{1,2}) de ([a-z]+) de (\d{4})/);if(m){const i=MESES.indexOf(m[2]);if(i>=0)return m[3]+"-"+String(i+1).padStart(2,"0")}
+  m=String(v).match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return y+"-"+String(+m[2]).padStart(2,"0")}m=String(v).match(/(\d{4})-(\d{2})-\d{2}/);if(m)return m[1]+"-"+m[2];return null}
+let imp=null;
+function handleFile(f){if(!window.XLSX){$("#impOut").innerHTML='<div class="note bad small">No se pudo cargar el lector de Excel. Recargá la página e intentá de nuevo.</div>';return}
+  const rd=new FileReader();rd.onload=ev=>{try{const wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});setupImport(rows,f.name)}catch(e){$("#impOut").innerHTML='<div class="note bad small">No pude leer el archivo. Probá exportarlo de nuevo desde Mercado Libre en formato Excel.</div>'}};rd.readAsArrayBuffer(f)}
+function setupImport(rows,name){let h=0;for(let i=0;i<Math.min(rows.length,20);i++){const r=rows[i].map(norm);if(r.filter(Boolean).length>=4&&r.some(c=>/venta/.test(c))&&r.some(c=>/fecha|estado|total/.test(c))){h=i;break}}
+  const head=rows[h].map((c,i)=>String(c||"Columna "+(i+1)));const data=rows.slice(h+1).filter(r=>r.some(c=>c!==""));
+  const find=re=>head.findIndex(c=>re.test(norm(c)));
+  let cAmt=find(/ingresos por productos/);if(cAmt<0)cAmt=find(/^total/);if(cAmt<0)cAmt=find(/total|monto|importe/);
+  let cDate=find(/fecha de venta/);if(cDate<0)cDate=find(/fecha/);
+  let best=-1,bs=0;head.forEach((_,i)=>{let s=0;data.slice(0,300).forEach(r=>{if(provCode(r[i]))s++});if(s>bs){bs=s;best=i}});
+  imp={rows:data,head,name,cAmt,cDate,cProv:best,excl:true};renderImport()}
+function computeImport(){const {rows,cAmt,cDate,cProv,excl}=imp;const out={},cnt={};let nEx=0,nSin=0,nOk=0,nFecha=0;
+  rows.forEach(r=>{if(excl&&r.some(c=>/cancelad|devuelt|devolucion|reembols|no concretad/.test(norm(c)))){nEx++;return}const amt=pnum(r[cAmt]);if(!amt)return;const ym=parseDate(r[cDate]);if(!ym){nFecha++;return}const j=provCode(r[cProv]);if(!j){nSin++;return}
+    out[ym]=out[ym]||{};out[ym][j]=(out[ym][j]||0)+amt;cnt[ym]=(cnt[ym]||0)+1;nOk++});return {out,cnt,nEx,nSin,nOk,nFecha}}
+function renderImport(){const sel=(k,v)=>`<select data-imp="${k}">${imp.head.map((c,i)=>`<option value="${i}"${i===v?" selected":""}>${esc(c)}</option>`).join("")}</select>`;const R=computeImport();const months=Object.keys(R.out).sort();
+  $("#impOut").innerHTML=`<p class="small"><b>${esc(imp.name)}</b> · ${imp.rows.length} filas</p>
+  <div class="row"><label class="f">Monto a declarar ${sel("cAmt",imp.cAmt)}</label><label class="f">Fecha de venta ${sel("cDate",imp.cDate)}</label><label class="f">Provincia del comprador ${sel("cProv",imp.cProv)}</label></div>
+  <label class="row small" style="gap:6px"><input type="checkbox" id="impEx"${imp.excl?" checked":""}> Descartar canceladas, devoluciones y reembolsos (${R.nEx} filas)</label>
+  ${R.nSin?`<div class="note warn small">${R.nSin} ventas no tienen una provincia reconocible en esa columna. Revisá que elegiste la columna de provincia del comprador (en el reporte de ML suele llamarse "Estado" dentro de los datos de envío).</div>`:""}
+  ${R.nFecha?`<div class="note warn small">${R.nFecha} filas no tienen una fecha legible y quedaron afuera.</div>`:""}
+  <div class="note small">Revisá que el monto elegido sea lo que facturás. En general es "Ingresos por productos". Si cobrás el envío al comprador y lo facturás, también suma.</div>
+  <div class="tbl"><table><thead><tr><th>Mes</th><th class="r">Ventas</th><th>Provincias</th><th class="r">Total</th><th>Ya cargado</th></tr></thead><tbody>${months.map(m=>{const v=R.out[m];const tot=Object.values(v).reduce((a,b)=>a+b,0);const prev=periods[m]&&ventasTot(periods[m]);return `<tr><td>${ymLabel(m)}</td><td class="r num">${R.cnt[m]}</td><td class="small">${Object.keys(v).sort().map(j=>esc(JN[j])).join(", ")}</td><td class="r num">${money(tot)}</td><td>${prev?`<span class="pill warn">${money(prev)} se reemplaza</span>`:'<span class="pill info">Nuevo</span>'}</td></tr>`}).join("")||'<tr><td colspan="5" class="muted">No encontré ventas con esas columnas.</td></tr>'}</tbody></table></div>
+  <div class="row"><button class="btn primary" id="impGo"${months.length?"":" disabled"}>Cargar en ${months.length} ${months.length===1?"mes":"meses"}</button><button class="btn" id="impCancel">Descartar</button></div>`;
+  $("#impOut").querySelectorAll("[data-imp]").forEach(s=>s.addEventListener("change",e=>{imp[e.target.dataset.imp]=+e.target.value;renderImport()}));
+  $("#impEx").addEventListener("change",e=>{imp.excl=e.target.checked;renderImport()});
+  $("#impCancel").addEventListener("click",()=>{imp=null;$("#impOut").innerHTML="";$("#fileIn").value=""});
+  $("#impGo").addEventListener("click",()=>{months.forEach(m=>{const p=P(m);p.ventas={};for(const j in R.out[m])p.ventas[j]=Math.round(R.out[m][j]*100)/100;markDirty(m);if(m<config.alta){config.alta=m;markDirty("config")}});
+    toast("Ventas cargadas en "+months.length+(months.length===1?" mes":" meses"));imp=null;$("#impOut").innerHTML="";$("#fileIn").value="";uiPeriod=months[0];render();showTab("mes")})}
+$("#fileIn").addEventListener("change",e=>{const f=e.target.files[0];if(f)handleFile(f)});
+const dz=$("#drop");dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});dz.addEventListener("dragleave",()=>dz.classList.remove("over"));
+dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");const f=e.dataTransfer.files[0];if(f)handleFile(f)});
+
+load();
+})();
+</script>
+
+</body></html>
