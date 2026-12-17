@@ -154,6 +154,8 @@ export default function FilamentosPage() {
         if (!map[row.categoria]) map[row.categoria] = []
         map[row.categoria].push(row.valor)
       }
+      // Colores, marcas, materiales y tipos en orden alfabetico (estantes y niveles quedan en su orden).
+      for (const k of ['colores', 'marcas', 'materiales', 'tipos']) map[k]?.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }))
       setMaestrosMap(map)
     }
     setLoadingMaestros(false)
@@ -704,7 +706,7 @@ export default function FilamentosPage() {
               {/* Listas */}
               <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
                 {CATEGORIAS.map(({ key, label }) => {
-                  const items = maestrosRaw.filter(m => m.categoria === key).sort((x, y) => x.orden - y.orden)
+                  const items = maestrosRaw.filter(m => m.categoria === key).sort((x, y) => (['colores', 'marcas', 'materiales', 'tipos'].includes(key) ? x.valor.localeCompare(y.valor, 'es', { sensitivity: 'base' }) : x.orden - y.orden))
                   const enUsoPor = (v: string) => filamentos.filter(f => (f as any)[key === 'materiales' ? 'material' : key === 'tipos' ? 'tipo' : key === 'marcas' ? 'marca' : key === 'colores' ? 'color' : key === 'estantes' ? 'estante' : 'nivel'] === v).length
                   return (
                     <section key={key} className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-4 flex flex-col gap-3">
