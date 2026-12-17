@@ -59,7 +59,8 @@ export default function ImpresorasPage() {
   const [form, setForm] = useState(emptyForm())
   const [guardando, setGuardando] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState(false)
-  const [conBambu, setConBambu] = useState(false)
+  // null = todavia no se sabe si Bambu esta conectado (no se muestra la lista vieja mientras tanto)
+  const [conBambu, setConBambu] = useState<boolean | null>(null)
 
   useEffect(() => { cargar() }, [])
 
@@ -119,6 +120,7 @@ export default function ImpresorasPage() {
       </div>
       {(() => {
       // Con Bambu conectado, las impresoras vinculadas ya se muestran arriba (con su mantenimiento); aca quedan las demas.
+      if (conBambu === null) return null
       const impresoras = conBambu ? todas.filter(i => !i.bambu_dev_id) : todas
       const modelosPresentes = conBambu ? modelosTodos.filter(m => impresoras.some(i => i.modelo === m)) : modelosTodos
       if (conBambu && impresoras.length === 0) return null
